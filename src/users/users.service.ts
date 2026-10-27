@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
 import { User } from './entities/user.entity.js';
@@ -12,8 +12,13 @@ export class UsersService {
     private readonly UserRepository: Repository<User>,
 
   ) {}
-  create(createUserDto: CreateUserDto) {
-    return 'This action adds a new user';
+  async create(createUserDto: CreateUserDto): Promise<User> {
+    try {
+      const newUser = this.UserRepository.create(createUserDto);
+      return await this.UserRepository.save(newUser);
+    } catch (error) {
+      throw new BadRequestException('Error creating User');
+    }
   }
 
   findAll() {
