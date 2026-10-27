@@ -12,9 +12,11 @@ const __dirname = dirname(__filename);
 
 @Module({
   imports: [
+    //* Config
     ConfigModule.forRoot({
       isGlobal: true,
     }),
+    //*DB connection 
     TypeOrmModule.forRoot({
       type: 'mysql',
       host:  process.env.DB_HOST,
@@ -25,6 +27,7 @@ const __dirname = dirname(__filename);
       entities: [join(__dirname, '/**/entities/*.entity{.ts,.js}')],
       synchronize: true,
     }),
+    //* Modules
     UsersModule,
   ],
   controllers: [AppController],

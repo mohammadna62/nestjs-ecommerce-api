@@ -1,9 +1,17 @@
 import { Injectable } from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
+import { User } from './entities/user.entity.js';
+import { Repository } from 'typeorm';
+import { InjectRepository } from '@nestjs/typeorm';
 
 @Injectable()
 export class UsersService {
+    constructor(
+    @InjectRepository(User)
+    private readonly UserRepository: Repository<User>,
+
+  ) {}
   create(createUserDto: CreateUserDto) {
     return 'This action adds a new user';
   }
