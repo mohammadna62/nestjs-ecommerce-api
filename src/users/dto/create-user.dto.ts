@@ -19,6 +19,7 @@ export class CreateUserDto {
   })
   @Transform(({ value }) => value.trim())
   mobile: string;
+  
    @IsString({message: "Name must be string"})
    @IsNotEmpty({ message: 'Name not be empty' })
   display_name :string;

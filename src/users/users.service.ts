@@ -1,16 +1,21 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
 import { User } from './entities/user.entity.js';
 import { Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
+import UserRoleEnum from './enums/userRoleEnum.js';
+import { NotFoundError } from 'rxjs';
 
 @Injectable()
 export class UsersService {
-    constructor(
+  constructor(
     @InjectRepository(User)
     private readonly UserRepository: Repository<User>,
-
   ) {}
   async create(createUserDto: CreateUserDto): Promise<User> {
     try {
@@ -21,19 +26,59 @@ export class UsersService {
     }
   }
 
-  findAll() {
-    return `This action returns all users`;
+  async findAll(role: UserRoleEnum, limit: number = 10, page: number = 1) {
+    try {
+      const query = this.UserRepository.createQueryBuilder('users');
+
+      if (role) {
+        query.where('role = :role', { role });
+      }
+      query.skip((page - 1) * limit).take(limit);
+
+      return await query.getMany();
+    } catch (error) {
+      throw new BadRequestException('Error retrieving data');
+    }
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} user`;
+  async findOne(id: number) {
+    try {
+      const user = await this.UserRepository.findOneBy({ id });
+      if (!user) {
+        throw new BadRequestException('User not found');
+      }
+
+      return user;
+    } catch (error) {
+      throw new BadRequestException('Error retrieving data');
+    }
   }
 
-  update(id: number, updateUserDto: UpdateUserDto) {
-    return `This action updates a #${id} user`;
+  async update(id: number, updateUserDto: UpdateUserDto) {
+    try {
+      const user = await this.findOne(id);
+
+      await this.UserRepository.update(id, {
+        display_name: updateUserDto.display_name,
+        role: updateUserDto.role,
+      });
+      const userUpdated = await this.findOne(id);
+
+      return userUpdated;
+    } catch (error) {
+      throw new BadRequestException('Error updating data');
+    }
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} user`;
+  async remove(id: number) {
+    try {
+      const result = await this.UserRepository.delete(id);
+
+      if (result.affected === 0) {
+        throw new NotFoundException(`User with ID:${id} not found`);
+      }
+    } catch (error) {
+      throw new BadRequestException('Error deleting data');
+    }
   }
 }
