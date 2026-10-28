@@ -6,6 +6,7 @@ import {
   isString,
   Length,
   Matches,
+  MaxLength,
   MinLength,
 } from 'class-validator';
 import UserRoleEnum from '../enums/userRoleEnum.js';
@@ -26,7 +27,8 @@ export class CreateUserDto {
   
   @IsString({message: "Password must be string"})
   @IsOptional()
-  @MinLength(8,{message:"Password must be exactly 11 digits"})
+  @MinLength(8,{message:"Password must be min 8 character"})
+  @MaxLength(16,{message:"Password must be max 16 character"})
   password:string
 
   @IsEnum(UserRoleEnum, {
