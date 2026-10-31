@@ -9,8 +9,7 @@ import { User } from './entities/user.entity.js';
 import { Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import UserRoleEnum from './enums/userRoleEnum.js';
-import { NotFoundError } from 'rxjs';
-
+import { HttpException } from '@nestjs/common';
 @Injectable()
 export class UsersService {
   constructor(
@@ -53,7 +52,18 @@ export class UsersService {
       throw new BadRequestException('Error retrieving data');
     }
   }
+  async findOneByMobile(mobile: string) {
+    try {
+      const user = await this.UserRepository.findOneBy({ mobile });
+      if (!user) {
+        throw new BadRequestException('User not found');
+      }
 
+      return user;
+    } catch (error) {
+      throw new BadRequestException('Error retrieving data');
+    }
+  }
   async update(id: number, updateUserDto: UpdateUserDto) {
     try {
       const user = await this.findOne(id);
@@ -66,6 +76,9 @@ export class UsersService {
 
       return userUpdated;
     } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      }
       throw new BadRequestException('Error updating data');
     }
   }
