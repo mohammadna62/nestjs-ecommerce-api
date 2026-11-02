@@ -10,6 +10,8 @@ import { Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import UserRoleEnum from './enums/userRoleEnum.js';
 import { HttpException } from '@nestjs/common';
+import * as bcrypt from 'bcrypt';
+
 @Injectable()
 export class UsersService {
   constructor(
@@ -18,10 +20,27 @@ export class UsersService {
   ) {}
   async create(createUserDto: CreateUserDto): Promise<User> {
     try {
-      const newUser = this.UserRepository.create(createUserDto);
-      return await this.UserRepository.save(newUser);
+      const alreadyUser = await this.findOneByMobile(
+        createUserDto.mobile,
+        true,
+      );
+      if (!alreadyUser) {
+        const { password } = createUserDto;
+        const hashedPassword = await bcrypt.hash(password, 10);
+        const newUser = this.UserRepository.create({
+          display_name: createUserDto.display_name,
+          password: hashedPassword,
+          mobile: createUserDto.mobile,
+          role: createUserDto.role,
+        });
+        return await this.UserRepository.save(newUser);
+      } else {
+        throw new BadRequestException(
+          'User with this mobile number already existed',
+        );
+      }
     } catch (error) {
-      throw new BadRequestException('Error creating User');
+      throw error;
     }
   }
 
@@ -49,19 +68,20 @@ export class UsersService {
 
       return user;
     } catch (error) {
-      throw new BadRequestException('Error retrieving data');
+      throw new BadRequestException('Error retrieving user');
     }
   }
-  async findOneByMobile(mobile: string) {
+  async findOneByMobile(mobile: string, checkExist: boolean = false) {
     try {
       const user = await this.UserRepository.findOneBy({ mobile });
-      if (!user) {
-        throw new BadRequestException('User not found');
+
+      if (!checkExist && !user) {
+        throw new NotFoundException('User not found');
       }
 
       return user;
     } catch (error) {
-      throw new BadRequestException('Error retrieving data');
+      throw new BadRequestException('Error retrieving user with mobile number');
     }
   }
   async update(id: number, updateUserDto: UpdateUserDto) {

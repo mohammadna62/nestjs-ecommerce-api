@@ -1,4 +1,4 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { UsersService } from '../../users/users.service.js';
@@ -23,6 +23,9 @@ export class AuthService {
 
   async login(mobile: string, password: string) {
     const user = await this.usersService.findOneByMobile(mobile);
+    if(!user){
+      throw new BadRequestException("Invalid mobile or password")
+    }
     if (!(await bcrypt.compare(password, user.password)))
       throw new UnauthorizedException('Insert correct data');
     const payload = {
@@ -30,6 +33,11 @@ export class AuthService {
       sub: user.id,
       display_name: user.display_name,
     };
+    const token = this.jwtService.sign(payload)
+
+    return{
+      accessToken:token
+    }
     
   }
 }

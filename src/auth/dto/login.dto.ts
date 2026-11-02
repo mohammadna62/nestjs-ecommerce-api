@@ -7,7 +7,7 @@ import {
   MinLength,
 } from 'class-validator';
 
-export class RegisterDto {
+export class LoginDto {
   @IsNotEmpty({ message: 'Mobile not be empty' })
   @IsString({ message: 'Mobile must be string' })
   @Matches(/^\d{11}$/, {
@@ -20,4 +20,6 @@ export class RegisterDto {
   @MinLength(8, { message: 'Password must be min 8 character' })
   @MaxLength(16, { message: 'Password must be max 16 character' })
   password: string;
+
+
 }
