@@ -4,8 +4,11 @@ import {
   Column,
   CreateDateColumn,
   UpdateDateColumn,
+  OneToMany,
 } from 'typeorm';
+import type { Relation } from 'typeorm';
 import UserRoleEnum from '../enums/userRoleEnum.js';
+import { Address } from '../../address/entities/address.entity.js';
 
 @Entity({ name: 'users' })
 export class User {
@@ -28,9 +31,11 @@ export class User {
   })
   role: UserRoleEnum;
 
-  @CreateDateColumn()
-  createdAt: Date;
+  @OneToMany(() => Address, (address) => address.user)
+  addresses: Relation<Address[]>;
 
+  @CreateDateColumn()
+  created_at: Date;
   @UpdateDateColumn()
-  updatedAt: Date;
+  updated_at: Date;
 }
