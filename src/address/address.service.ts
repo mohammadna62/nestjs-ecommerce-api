@@ -1,26 +1,56 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateAddressDto } from './dto/create-address.dto.js';
 import { UpdateAddressDto } from './dto/update-address.dto.js';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Address } from './entities/address.entity.js';
+import { Repository } from 'typeorm';
+import { User } from '../users/entities/user.entity.js';
 
 @Injectable()
 export class AddressService {
-  create(createAddressDto: CreateAddressDto) {
-    return 'This action adds a new address';
+  constructor(
+    @InjectRepository(Address)
+    private readonly addressRepository: Repository<Address>,
+    @InjectRepository(User)
+    private readonly userRepository: Repository<User>,
+  ) {}
+  async create(
+    createAddressDto: CreateAddressDto,
+    userId: number,
+  ): Promise<Address> {
+    const user = await this.userRepository.findOneByOrFail({ id: userId });
+    const address = await this.addressRepository.create({
+      ...createAddressDto,
+      user,
+    });
+
+    return this.addressRepository.save(address);
   }
 
-  findAll() {
-    return `This action returns all address`;
+  async findAll(): Promise<Address[]> {
+    return await this.addressRepository.find({ relations: { user: true } });
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} address`;
+  async findOne(id: number): Promise<Address> {
+    const address = await this.addressRepository.findOne({
+      where: { id },
+      relations: { user: true },
+    });
+    if (!address) {
+      throw new NotFoundException('Address not found');
+    }
+    return address;
   }
 
-  update(id: number, updateAddressDto: UpdateAddressDto) {
-    return `This action updates a #${id} address`;
+  async update(id: number, updateAddressDto: UpdateAddressDto):Promise<Address> {
+    const address = await this.findOne(id);
+    Object.assign(address, updateAddressDto);
+
+    return this.addressRepository.save(address);
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} address`;
+  async remove(id: number): Promise<void> {
+    const address = await this.findOne(id);
+    await this.addressRepository.remove(address);
   }
 }
