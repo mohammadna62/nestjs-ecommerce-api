@@ -67,7 +67,7 @@ export class UsersController {
     return res.status(HttpStatus.OK).json({
       statusCode: HttpStatus.OK,
       data: user,
-      message: 'User deleted successfully',
+      message: 'User updated successfully',
     });
   }
 
