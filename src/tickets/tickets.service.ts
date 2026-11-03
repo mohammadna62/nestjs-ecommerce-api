@@ -5,23 +5,38 @@ import type { Response } from 'express';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Ticket } from './entities/ticket.entity.js';
 import { Repository } from 'typeorm';
+import { User } from '../users/entities/user.entity.js';
+import { UsersService } from '../users/users.service.js';
 
 @Injectable()
 export class TicketsService {
   constructor(
     @InjectRepository(Ticket)
-    private readonly ticketRepository:Repository<Ticket>){}
+    private readonly ticketRepository: Repository<Ticket>,
+    @InjectRepository(User)
+    private readonly userService: UsersService,
+  ) {}
   async create(
-      @Body() createTicketDto: CreateTicketDto,
-      @Res() res: Response,
-    ) {
-      const ticket = await this.ticketRepository.create(createTicketDto);
-      return res.status(HttpStatus.OK).json({
-        statusCode: HttpStatus.OK,
-        data: ticket,
-        message: 'Address retrieved successfully',
-      });
-    }
+    @Body() createTicketDto: CreateTicketDto,
+    @Res() res: Response,
+  ): Promise<Ticket> {
+    const { userId, replyTo, ...ticketDto } = createTicketDto;
+
+    const user = await this.userService.findOne(userId);
+
+    const replyToTicket = await this.ticketRepository.findOneByOrFail({
+      id: replyTo,
+    });
+
+    const ticket = await this.ticketRepository.create({
+      ...ticketDto,
+      user,
+      replyTo: replyToTicket,
+    });
+
+     return this.ticketRepository.save(ticket)
+     
+  }
   async findAll() {
     return `This action returns all tickets`;
   }

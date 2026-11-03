@@ -1,6 +1,8 @@
 import { IsNotEmpty, IsOptional, IsString, Length } from 'class-validator';
 
 export class CreateTicketDto {
+  @IsNotEmpty({ message: 'user Id must be not empty' })
+  userId: number;
   @IsNotEmpty({ message: 'Title must be not empty' })
   @IsString({ message: 'Title must be string' })
   title: string;
