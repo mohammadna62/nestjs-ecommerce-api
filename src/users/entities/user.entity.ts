@@ -9,6 +9,7 @@ import {
 import type { Relation } from 'typeorm';
 import UserRoleEnum from '../enums/userRoleEnum.js';
 import { Address } from '../../address/entities/address.entity.js';
+import { Ticket } from '../../tickets/entities/ticket.entity.js';
 
 @Entity({ name: 'users' })
 export class User {
@@ -33,6 +34,8 @@ export class User {
 
   @OneToMany(() => Address, (address) => address.user)
   addresses: Relation<Address[]>;
+  @OneToMany(() => Ticket, (ticket) => ticket.user)
+  tickets: Relation<Ticket[]>;
 
   @CreateDateColumn()
   created_at: Date;
