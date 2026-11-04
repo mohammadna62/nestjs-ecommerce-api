@@ -1,7 +1,12 @@
-import { Body, HttpStatus, Injectable, Res } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  HttpStatus,
+  Injectable,
+  Res,
+} from '@nestjs/common';
 import { CreateTicketDto } from './dto/create-ticket.dto.js';
 import { UpdateTicketDto } from './dto/update-ticket.dto.js';
-import type { Response } from 'express';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Ticket } from './entities/ticket.entity.js';
 import { Repository } from 'typeorm';
@@ -13,20 +18,25 @@ export class TicketsService {
   constructor(
     @InjectRepository(Ticket)
     private readonly ticketRepository: Repository<Ticket>,
-    @InjectRepository(User)
+
     private readonly userService: UsersService,
   ) {}
-  async create(
-    @Body() createTicketDto: CreateTicketDto,
-    @Res() res: Response,
-  ): Promise<Ticket> {
+  async create(@Body() createTicketDto: CreateTicketDto) :Promise<Ticket>{
     const { userId, replyTo, ...ticketDto } = createTicketDto;
 
     const user = await this.userService.findOne(userId);
+    let replyToTicket = null;
+    if (replyTo) {
+      replyToTicket = await this.ticketRepository.findOne({
+      where: { id: replyTo},
+      relations:{replyTo:true}
 
-    const replyToTicket = await this.ticketRepository.findOneByOrFail({
-      id: replyTo,
-    });
+      });
+      
+      if (replyToTicket?.replyTo) {
+        throw new BadRequestException('You can not reply this ticket');
+      }
+    }
 
     const ticket = await this.ticketRepository.create({
       ...ticketDto,
@@ -34,8 +44,7 @@ export class TicketsService {
       replyTo: replyToTicket,
     });
 
-     return this.ticketRepository.save(ticket)
-     
+    return this.ticketRepository.save(ticket);
   }
   async findAll() {
     return `This action returns all tickets`;

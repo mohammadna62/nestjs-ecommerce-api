@@ -28,10 +28,10 @@ export class Ticket {
   user: Relation<User>;
 
   @ManyToOne(() => Ticket, (ticket) => ticket.replies, { nullable: true })
-  replyTo: Ticket;
+  replyTo: Relation<Ticket> | null ;
 
   @OneToMany(() => Ticket, (ticket) => ticket.replyTo)
-  replies: Ticket[];
+  replies: Relation<Ticket[]>;
 
   @CreateDateColumn()
   created_at: Date;
