@@ -2,12 +2,13 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  JoinTable,
   ManyToMany,
-  ManyToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
 import type { Relation } from 'typeorm';
+import { Category } from '../../categories/entities/category.entity.js';
 
 @Entity("products")
 export class Product {
@@ -34,5 +35,11 @@ export class Product {
     updated_at:Date
 
 
-  // @ManyToMany(()=>Category ,(Category)=>Category.products)
+  @ManyToMany(()=>Category ,(Category)=>Category.products)
+  @JoinTable({
+    name : "product_category",
+    joinColumn:{name  : "product_id",referencedColumnName:"id"},
+    inverseJoinColumn:{name:"category_id", referencedColumnName:"id"}
+  })
+  categories: Relation<Category[]>
 }
