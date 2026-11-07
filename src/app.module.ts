@@ -10,6 +10,8 @@ import { AuthModule } from './auth/auth.module.js';
 
 import { AddressModule } from './address/address.module.js';
 import { TicketsModule } from './tickets/tickets.module.js';
+import { ProductsModule } from './products/products.module.js';
+import { CategoriesModule } from './categories/categories.module.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -36,6 +38,8 @@ const __dirname = dirname(__filename);
     AuthModule,
     AddressModule,
     TicketsModule,
+    ProductsModule,
+    CategoriesModule,
   ],
   controllers: [AppController],
   providers: [AppService],
