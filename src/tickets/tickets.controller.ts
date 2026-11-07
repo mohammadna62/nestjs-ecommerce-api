@@ -8,6 +8,7 @@ import {
   Delete,
   Res,
   HttpStatus,
+  Query,
 } from '@nestjs/common';
 import { TicketsService } from './tickets.service.js';
 import { CreateTicketDto } from './dto/create-ticket.dto.js';
@@ -29,8 +30,12 @@ export class TicketsController {
   }
 
   @Get()
-  async findAll(@Res() res: Response) {
-    const tickets = await this.ticketsService.findAll();
+  async findAll(
+    @Query('limit') limit: number = 10,
+    @Query('page') page: number = 1,
+    @Res() res: Response,
+  ) {
+    const tickets = await this.ticketsService.findAll(limit , page);
     return res.status(HttpStatus.OK).json({
       statusCode: HttpStatus.OK,
       data: tickets,
