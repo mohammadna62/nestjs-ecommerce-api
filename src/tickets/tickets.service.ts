@@ -3,6 +3,7 @@ import {
   Body,
   HttpStatus,
   Injectable,
+  NotFoundException,
   Res,
 } from '@nestjs/common';
 import { CreateTicketDto } from './dto/create-ticket.dto.js';
@@ -55,29 +56,32 @@ export class TicketsService {
       //   ,
       //   skip:(page-1)*limit,
       //   take:limit
-      // })      
+      // })
       // return tickets
 
+      const Query = await this.ticketRepository
+        .createQueryBuilder('tickets')
+        .where('tickets.replyToId IS NULL')
+        .skip((page - 1) * limit)
+        .take(limit);
 
-      const Query = await this.ticketRepository.createQueryBuilder('tickets').where("tickets.replyToId IS NULL").skip((page-1)*limit).take(limit)
-       
-      
-      return Query.getMany()
-
+      return Query.getMany();
     } catch (error) {
       throw new BadRequestException('Error retrieving data');
     }
   }
 
   async findOne(id: number) {
-    return `This action returns a #${id} ticket`;
-  }
+    const ticket = await this.ticketRepository.findOneOrFail({
+      where: { id },
 
-  async update(id: number, updateTicketDto: UpdateTicketDto) {
-    return `This action updates a #${id} ticket`;
-  }
+      relations: { user: true, replies: true, replyTo: true },
+    });
 
-  async remove(id: number) {
-    return `This action removes a #${id} ticket`;
+    if (!ticket) {
+      throw new NotFoundException('User not found');
+    }
+
+    return ticket;
   }
 }

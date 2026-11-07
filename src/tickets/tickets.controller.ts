@@ -35,7 +35,7 @@ export class TicketsController {
     @Query('page') page: number = 1,
     @Res() res: Response,
   ) {
-    const tickets = await this.ticketsService.findAll(limit , page);
+    const tickets = await this.ticketsService.findAll(limit, page);
     return res.status(HttpStatus.OK).json({
       statusCode: HttpStatus.OK,
       data: tickets,
@@ -50,33 +50,6 @@ export class TicketsController {
       statusCode: HttpStatus.OK,
       data: ticket,
       message: 'User retrieved successfully',
-    });
-  }
-
-  @Patch(':id')
-  async update(
-    @Param('id') id: string,
-    @Body() updateTicketDto: UpdateTicketDto,
-    @Res() res: Response,
-  ) {
-    const ticketUpdated = await this.ticketsService.update(
-      +id,
-      updateTicketDto,
-    );
-    return res.status(HttpStatus.OK).json({
-      statusCode: HttpStatus.OK,
-      data: ticketUpdated,
-      message: 'Ticket updated successfully',
-    });
-  }
-
-  @Delete(':id')
-  async remove(@Param('id') id: string, @Res() res: Response) {
-    await this.ticketsService.remove(+id);
-    return res.status(HttpStatus.OK).json({
-      statusCode: HttpStatus.OK,
-      data: null,
-      message: 'Ticket deleted Successfully',
     });
   }
 }
