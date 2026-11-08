@@ -28,51 +28,60 @@ export class ProductsService {
       const categories = await this.categoryRepository.findBy({
         id: In(categoryIds),
       });
-      product.categories = categories
+      product.categories = categories;
     }
 
-    return this.categoryRepository.save(product);
+    return this.productsRepository.save(product);
   }
 
-  async findAll() {
-    const products = await this.productsRepository.find()
+  async findAll(page: number = 1, limit: number = 10): Promise<Product[]> {
+    const products = await this.productsRepository.find({
+      relations: { categories: true },
+      skip: (page - 1) * limit,
+      take: limit,
+    });
 
-    return products
+    return products;
   }
 
-  async findOne(id: number) {
-    const product = await this.productsRepository.findOneOrFail(
-      {
-        where:  {id},
-        relations:{
-          categories:true
-        }
-      })
-      if(!product){
-        throw new NotFoundException("Product not found")
-      }
-    return product
+  async findOne(id: number): Promise<Product> {
+    const product = await this.productsRepository.findOne({
+      where: { id },
+      relations: {
+        categories: true,
+      },
+    });
+    if (!product) {
+      throw new NotFoundException('Product not found');
+    }
+    return product;
   }
 
   async update(id: number, updateProductDto: UpdateProductDto) {
+    const { title, price, description, stock, categoryIds } = updateProductDto;
     const product = await this.findOne(id);
 
-      await this.productsRepository.update(id, {
-       title : updateProductDto.title,
-        price:updateProductDto.price,
-      description:updateProductDto.description,
-      stock:updateProductDto.stock,
-      });
-      const productUpdated = await this.findOne(id);
+    if (title) product.title = title;
+    if (price) product.price = price;
+    if (description) product.description = description;
+    if (stock) product.stock = stock;
+    if (categoryIds) {
+      const categories = await this.categoryRepository.findBy({id:In(categoryIds)})
+      product.categories = categories
+    }
+    
+    await this.productsRepository.save(product)
+    
+    const productUpdated = await this.findOne(id);
 
-      return productUpdated;
+    return productUpdated;
   }
 
-  async remove(id: number):Promise<void> {
+  async remove(id: number): Promise<void> {
     const result = await this.productsRepository.delete(id);
 
-      if (result.affected === 0) {
-        throw new NotFoundException(`User with ID:${id} not found`);
-      }
+    if (result.affected === 0) {
+      throw new NotFoundException(`User with ID:${id} not found`);
+    }
   }
 }

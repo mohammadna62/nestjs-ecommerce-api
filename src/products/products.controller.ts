@@ -8,6 +8,7 @@ import {
   Delete,
   Res,
   HttpStatus,
+  Query,
 } from '@nestjs/common';
 import { ProductsService } from './products.service.js';
 import { CreateProductDto } from './dto/create-product.dto.js';
@@ -32,8 +33,8 @@ export class ProductsController {
   }
 
   @Get()
-  async findAll(@Res() res: Response) {
-    const products = await this.productsService.findAll();
+  async findAll(@Query('limit')limit:number=10,@Query('page')page:number=1,@Res() res: Response) {
+    const products = await this.productsService.findAll(page, limit);
     return res.status(HttpStatus.OK).json({
       statusCode: HttpStatus.OK,
       data: products,
