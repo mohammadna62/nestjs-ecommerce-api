@@ -1,10 +1,16 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { CreateProductDto } from './dto/create-product.dto.js';
 import { UpdateProductDto } from './dto/update-product.dto.js';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 import { Product } from './entities/product.entity.js';
 import { Category } from '../categories/entities/category.entity.js';
+import { BookmarkProduct } from './entities/product-bookmark.entity.js';
+import { UsersService } from '../users/users.service.js';
 
 @Injectable()
 export class ProductsService {
@@ -14,6 +20,9 @@ export class ProductsService {
 
     @InjectRepository(Category)
     private readonly categoryRepository: Repository<Category>,
+    @InjectRepository(BookmarkProduct)
+    private readonly bookmarkProductRepository: Repository<BookmarkProduct>,
+    private readonly usersService: UsersService,
   ) {}
   async create(createProductDto: CreateProductDto): Promise<Product> {
     const { title, price, description, stock, categoryIds } = createProductDto;
@@ -66,12 +75,14 @@ export class ProductsService {
     if (description) product.description = description;
     if (stock) product.stock = stock;
     if (categoryIds) {
-      const categories = await this.categoryRepository.findBy({id:In(categoryIds)})
-      product.categories = categories
+      const categories = await this.categoryRepository.findBy({
+        id: In(categoryIds),
+      });
+      product.categories = categories;
     }
-    
-    await this.productsRepository.save(product)
-    
+
+    await this.productsRepository.save(product);
+
     const productUpdated = await this.findOne(id);
 
     return productUpdated;
@@ -83,5 +94,46 @@ export class ProductsService {
     if (result.affected === 0) {
       throw new NotFoundException(`User with ID:${id} not found`);
     }
+  }
+  /**
+   * Toggle bookmark for a product by a user.
+   * - If bookmark exists -> remove it (unBookmark).
+   * - If bookmark does not exist -> create it (bookmark).
+   */
+  async toggleBookmark(
+    userId: number,
+    productId: number,
+  ): Promise<BookmarkProduct | void> {
+    const user = await this.usersService.findOne(userId);
+    const product = await this.productsRepository.findOne({
+      where: { id: productId },
+    });
+    if (!product) {
+      throw new NotFoundException('Product not found');
+    }
+    if (!userId || !productId) {
+      throw new BadRequestException('User ID and Product ID are required');
+    }
+
+    const existingBookmark = await this.bookmarkProductRepository.findOne({
+      where: {
+        user: { id: userId },
+        product: { id: productId },
+      },
+    });
+
+    if (existingBookmark) {
+      await this.bookmarkProductRepository.remove(existingBookmark);
+   
+    }
+
+    const newBookmark = this.bookmarkProductRepository.create({
+      user,
+      product,
+    });
+
+
+
+    return this.bookmarkProductRepository.save(newBookmark);
   }
 }
