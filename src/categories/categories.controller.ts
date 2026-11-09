@@ -46,14 +46,25 @@ export class CategoriesController {
       message: 'Categories retrieved successfully',
     });
   }
+  @Get()
+  async findOne(@Param() id: number, @Res() res: Response) {
+    const category = await this.categoriesService.findAll(id);
+
+    return res.status(HttpStatus.OK).json({
+      statusCode: HttpStatus.OK,
+      data: category,
+      message: 'Category retrieved successfully',
+    });
+  }
 
   @Delete(':id')
   async remove(@Param('id') id: string, @Res() res: Response) {
-    this.categoriesService.remove(+id);
+   await this.categoriesService.remove(+id);
     return res.status(HttpStatus.OK).json({
       statusCode: HttpStatus.OK,
       data: null,
-      message: 'Address deleted Successfully',
+      message: 'Category deleted Successfully',
     });
   }
+  
 }
