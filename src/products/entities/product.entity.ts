@@ -4,11 +4,13 @@ import {
   Entity,
   JoinTable,
   ManyToMany,
+  OneToMany,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
 import type { Relation } from 'typeorm';
 import { Category } from '../../categories/entities/category.entity.js';
+import { BookmarkProduct } from './product-bookmark.entity.js';
 
 @Entity("products")
 export class Product {
@@ -42,4 +44,8 @@ export class Product {
     inverseJoinColumn:{name:"category_id", referencedColumnName:"id"}
   })
   categories: Relation<Category[]>
+
+
+  @OneToMany(()=>BookmarkProduct , (bookmark)=>bookmark.product)
+  bookmarks:Relation<BookmarkProduct[]>
 }

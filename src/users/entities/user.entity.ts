@@ -10,6 +10,7 @@ import type { Relation } from 'typeorm';
 import UserRoleEnum from '../enums/userRoleEnum.js';
 import { Address } from '../../address/entities/address.entity.js';
 import { Ticket } from '../../tickets/entities/ticket.entity.js';
+import { BookmarkProduct } from '../../products/entities/product-bookmark.entity.js';
 
 @Entity({ name: 'users' })
 export class User {
@@ -36,6 +37,8 @@ export class User {
   addresses: Relation<Address[]>;
   @OneToMany(() => Ticket, (ticket) => ticket.user)
   tickets: Relation<Ticket[]>;
+  @OneToMany(()=>BookmarkProduct , (bookmark)=> bookmark.user)
+  bookmarks : Relation<BookmarkProduct[]>
 
   @CreateDateColumn()
   created_at: Date;
