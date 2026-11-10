@@ -11,6 +11,7 @@ import {
 import type { Relation } from 'typeorm';
 import { Category } from '../../categories/entities/category.entity.js';
 import { BookmarkProduct } from './product-bookmark.entity.js';
+import { User } from '../../users/entities/user.entity.js';
 
 @Entity("products")
 export class Product {
@@ -48,4 +49,7 @@ export class Product {
 
   @OneToMany(()=>BookmarkProduct , (bookmark)=>bookmark.product)
   bookmarks:Relation<BookmarkProduct[]>
+
+  @ManyToMany(()=>User , (user)=>user.basket_items)
+  baskets:Relation<User[]>
 }

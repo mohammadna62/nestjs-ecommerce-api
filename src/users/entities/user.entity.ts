@@ -5,12 +5,15 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   OneToMany,
+  ManyToMany,
+  JoinTable,
 } from 'typeorm';
 import type { Relation } from 'typeorm';
 import UserRoleEnum from '../enums/userRoleEnum.js';
 import { Address } from '../../address/entities/address.entity.js';
 import { Ticket } from '../../tickets/entities/ticket.entity.js';
 import { BookmarkProduct } from '../../products/entities/product-bookmark.entity.js';
+import { Product } from '../../products/entities/product.entity.js';
 
 @Entity({ name: 'users' })
 export class User {
@@ -37,8 +40,16 @@ export class User {
   addresses: Relation<Address[]>;
   @OneToMany(() => Ticket, (ticket) => ticket.user)
   tickets: Relation<Ticket[]>;
-  @OneToMany(()=>BookmarkProduct , (bookmark)=> bookmark.user)
-  bookmarks : Relation<BookmarkProduct[]>
+  @OneToMany(() => BookmarkProduct, (bookmark) => bookmark.user)
+  bookmarks: Relation<BookmarkProduct[]>;
+
+  @ManyToMany(() => Product, (product) => product.baskets)
+  @JoinTable({
+    name: 'basket_items',
+    joinColumn: { name: 'user_id', referencedColumnName: 'id' },
+    inverseJoinColumn: { name: 'product_id', referencedColumnName: 'id' },
+  })
+  basket_items: Relation<Product[]>;
 
   @CreateDateColumn()
   created_at: Date;
