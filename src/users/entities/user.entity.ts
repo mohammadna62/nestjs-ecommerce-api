@@ -14,6 +14,7 @@ import { Address } from '../../address/entities/address.entity.js';
 import { Ticket } from '../../tickets/entities/ticket.entity.js';
 import { BookmarkProduct } from '../../products/entities/product-bookmark.entity.js';
 import { Product } from '../../products/entities/product.entity.js';
+import { Order } from '../../orders/entities/order.entity.js';
 
 @Entity({ name: 'users' })
 export class User {
@@ -42,6 +43,7 @@ export class User {
   tickets: Relation<Ticket[]>;
   @OneToMany(() => BookmarkProduct, (bookmark) => bookmark.user)
   bookmarks: Relation<BookmarkProduct[]>;
+  
 
   @ManyToMany(() => Product, (product) => product.baskets)
   @JoinTable({
@@ -50,6 +52,9 @@ export class User {
     inverseJoinColumn: { name: 'product_id', referencedColumnName: 'id' },
   })
   basket_items: Relation<Product[]>;
+
+  @OneToMany(() => Order, (order) => order.user)
+  orders: Relation<Order[]>;
 
   @CreateDateColumn()
   created_at: Date;

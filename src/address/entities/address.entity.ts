@@ -3,11 +3,13 @@ import {
   CreateDateColumn,
   Entity,
   ManyToOne,
+  OneToMany,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
 import type { Relation } from 'typeorm';
 import { User } from '../../users/entities/user.entity.js';
+import { Order } from '../../orders/entities/order.entity.js';
 
 @Entity('addresses')
 export class Address {
@@ -33,6 +35,9 @@ export class Address {
 
   @ManyToOne(() => User, (user) => user.addresses)
   user: Relation<User>;
+
+   @OneToMany(() => Order, (order) => order.address)
+    orders: Relation<Order[]>;
 
   @CreateDateColumn()
   created_at: Date;
