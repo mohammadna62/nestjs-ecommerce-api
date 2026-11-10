@@ -16,8 +16,6 @@ import { UpdateProductDto } from './dto/update-product.dto.js';
 import type { Response } from 'express';
 import { BookmarkProductDto } from './dto/bookmark-product.dto.js';
 
-
-
 @Controller('products')
 export class ProductsController {
   constructor(private readonly productsService: ProductsService) {}
@@ -72,6 +70,22 @@ export class ProductsController {
       message: 'Product updated successfully',
     });
   }
+  @Delete('remove-basket')
+  async removeItemFromBasket(
+    @Body() bookmarkProductDto: BookmarkProductDto,
+    @Res() res: Response,
+  ) {
+     await this.productsService.removeProductFromBasket(
+      bookmarkProductDto.user_id,
+      bookmarkProductDto.product_id,
+    );
+
+    return res.status(HttpStatus.OK).json({
+      statusCode: HttpStatus.OK,
+      data: null,
+      message: 'Items deleted to basket successfully',
+    });
+  }
 
   @Delete(':id')
   async remove(@Param('id') id: string, @Res() res: Response) {
@@ -88,24 +102,31 @@ export class ProductsController {
     @Body() bookmarkProductDto: BookmarkProductDto,
     @Res() res: Response,
   ) {
-    const bookmarkProduct =
-      await this.productsService.toggleBookmark(bookmarkProductDto.user_id,bookmarkProductDto.product_id);
+    const bookmarkProduct = await this.productsService.toggleBookmark(
+      bookmarkProductDto.user_id,
+      bookmarkProductDto.product_id,
+    );
 
     return res.status(HttpStatus.OK).json({
-      statusCode:HttpStatus.OK,
-      data:bookmarkProduct,
-      message: "Toggled bookmark successfully "
+      statusCode: HttpStatus.OK,
+      data: bookmarkProduct,
+      message: 'Toggled bookmark successfully ',
     });
   }
 
   @Post('add-basket')
-  async addItemToBasket(@Body() bookmarkProductDto:BookmarkProductDto, @Res() res:Response){
-     const newBasket = await this.productsService.addItemToBasket(bookmarkProductDto.user_id,bookmarkProductDto.product_id)
-     return res.status(HttpStatus.CREATED).json({
+  async addItemToBasket(
+    @Body() bookmarkProductDto: BookmarkProductDto,
+    @Res() res: Response,
+  ) {
+    const newBasket = await this.productsService.addItemToBasket(
+      bookmarkProductDto.user_id,
+      bookmarkProductDto.product_id,
+    );
+    return res.status(HttpStatus.CREATED).json({
       statusCode: HttpStatus.CREATED,
-      data:newBasket,
-      message: "Items added to basket successfully"
-     })
+      data: newBasket,
+      message: 'Items added to basket successfully',
+    });
   }
-
 }

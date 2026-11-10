@@ -133,6 +133,18 @@ export class ProductsService {
     }
   }
   async addItemToBasket(userId: number, productId: number) {
+    const product = await this.productsRepository.findOne({
+      where: { id: productId },
+    });
+
+    if (!product) {
+      throw new NotFoundException('Product not found');
+    }
+
+    return await this.usersService.addProductToBasket(userId, product);
+  }
+
+  async removeProductFromBasket(userId: number, productId: number) :Promise<void>{
       const product = await this.productsRepository.findOne({
       where: { id: productId },
     });
@@ -140,10 +152,7 @@ export class ProductsService {
     if (!product) {
       throw new NotFoundException('Product not found');
     }
-    
-    
 
-    return  await this.usersService.addProductToBasket(userId, product)
-
+     await this.usersService.removeProductFromBasket(userId, product);
   }
 }

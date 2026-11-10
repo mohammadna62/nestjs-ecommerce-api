@@ -115,23 +115,47 @@ export class UsersService {
     }
   }
 
-  async addProductToBasket(userId:number, product:any){
-     try {
+  async addProductToBasket(userId: number, product: any) {
+    try {
       const user = await this.UserRepository.findOne({
-        where:{id:userId},
-        relations:{basket_items:true}
-      })
+        where: { id: userId },
+        relations: { basket_items: true },
+      });
 
-      if(!user){
-        throw new NotFoundException("User not found")
+      if (!user) {
+        throw new NotFoundException('User not found');
       }
-      user.basket_items.push(product)
-      return await this.UserRepository.save(user)
-     } catch (error) {
+      user.basket_items.push(product);
+      return await this.UserRepository.save(user);
+    } catch (error) {
       if (error instanceof NotFoundException) {
         throw error;
       }
       throw new BadRequestException('Error adding data');
-     }
+    }
+  }
+  async removeProductFromBasket(userId: number, product:any) {
+    try {
+      const user = await this.UserRepository.findOne({
+        where: { id: userId },
+        relations: { basket_items: true },
+      });
+      if (!user) {
+        throw new NotFoundException('User not found');
+      }
+      const productIndex = user.basket_items.findIndex(item=>item.id ===product.id)
+      if(productIndex ===-1){
+        throw new NotFoundException('Product not found in the basket')
+      }
+
+      user.basket_items.splice(productIndex, 1)
+
+      return await this.UserRepository.save(user)
+    } catch (error) {
+      if (error instanceof NotFoundException) {
+        throw error;
+      }
+       throw new BadRequestException('Error adding data');
+    }
   }
 }
