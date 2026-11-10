@@ -14,6 +14,7 @@ import { ProductsService } from './products.service.js';
 import { CreateProductDto } from './dto/create-product.dto.js';
 import { UpdateProductDto } from './dto/update-product.dto.js';
 import type { Response } from 'express';
+import { BookmarkProductDto } from './dto/bookmark-product.dto.js';
 
 @Controller('products')
 export class ProductsController {
@@ -33,7 +34,11 @@ export class ProductsController {
   }
 
   @Get()
-  async findAll(@Query('limit')limit:number=10,@Query('page')page:number=1,@Res() res: Response) {
+  async findAll(
+    @Query('limit') limit: number = 10,
+    @Query('page') page: number = 1,
+    @Res() res: Response,
+  ) {
     const products = await this.productsService.findAll(page, limit);
     return res.status(HttpStatus.OK).json({
       statusCode: HttpStatus.OK,
@@ -73,6 +78,21 @@ export class ProductsController {
       statusCode: HttpStatus.OK,
       data: null,
       message: 'Product deleted Successfully',
+    });
+  }
+
+  @Post('bookmark-product')
+  async bookmarkProduct(
+    @Body() bookmarkProductDto: BookmarkProductDto,
+    @Res() res: Response,
+  ) {
+    const bookmarkProduct =
+      await this.productsService.toggleBookmark(bookmarkProductDto.user_id,bookmarkProductDto.product_id);
+
+    return res.status(HttpStatus.OK).json({
+      statusCode:HttpStatus.OK,
+      data:bookmarkProduct,
+      message: "Toggled bookmark successfully "
     });
   }
 }

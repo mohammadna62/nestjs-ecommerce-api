@@ -124,16 +124,12 @@ export class ProductsService {
 
     if (existingBookmark) {
       await this.bookmarkProductRepository.remove(existingBookmark);
-   
+    } else {
+      const newBookmark = this.bookmarkProductRepository.create({
+        user,
+        product,
+      });
+      return this.bookmarkProductRepository.save(newBookmark);
     }
-
-    const newBookmark = this.bookmarkProductRepository.create({
-      user,
-      product,
-    });
-
-
-
-    return this.bookmarkProductRepository.save(newBookmark);
   }
 }
