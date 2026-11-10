@@ -16,6 +16,8 @@ import { UpdateProductDto } from './dto/update-product.dto.js';
 import type { Response } from 'express';
 import { BookmarkProductDto } from './dto/bookmark-product.dto.js';
 
+
+
 @Controller('products')
 export class ProductsController {
   constructor(private readonly productsService: ProductsService) {}
@@ -95,4 +97,15 @@ export class ProductsController {
       message: "Toggled bookmark successfully "
     });
   }
+
+  @Post('add-basket')
+  async addItemToBasket(@Body() bookmarkProductDto:BookmarkProductDto, @Res() res:Response){
+     const newBasket = await this.productsService.addItemToBasket(bookmarkProductDto.user_id,bookmarkProductDto.product_id)
+     return res.status(HttpStatus.CREATED).json({
+      statusCode: HttpStatus.CREATED,
+      data:newBasket,
+      message: "Items added to basket successfully"
+     })
+  }
+
 }

@@ -114,4 +114,24 @@ export class UsersService {
       throw new BadRequestException('Error deleting data');
     }
   }
+
+  async addProductToBasket(userId:number, product:any){
+     try {
+      const user = await this.UserRepository.findOne({
+        where:{id:userId},
+        relations:{basket_items:true}
+      })
+
+      if(!user){
+        throw new NotFoundException("User not found")
+      }
+      user.basket_items.push(product)
+      return await this.UserRepository.save(user)
+     } catch (error) {
+      if (error instanceof NotFoundException) {
+        throw error;
+      }
+      throw new BadRequestException('Error adding data');
+     }
+  }
 }

@@ -132,4 +132,18 @@ export class ProductsService {
       return this.bookmarkProductRepository.save(newBookmark);
     }
   }
+  async addItemToBasket(userId: number, productId: number) {
+      const product = await this.productsRepository.findOne({
+      where: { id: productId },
+    });
+
+    if (!product) {
+      throw new NotFoundException('Product not found');
+    }
+    
+    
+
+    return  await this.usersService.addProductToBasket(userId, product)
+
+  }
 }
