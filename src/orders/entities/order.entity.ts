@@ -6,11 +6,13 @@ import {
   UpdateDateColumn,
   ManyToOne,
   JoinColumn,
+  OneToMany,
 } from 'typeorm';
 import type { Relation } from 'typeorm';
 import { OrderStatus } from '../enums/order-status.enum.js';
 import { User } from '../../users/entities/user.entity.js';
 import { Address } from '../../address/entities/address.entity.js';
+import { OrderItem } from './order-item.entity.js';
 @Entity('orders')
 export class Order {
   @PrimaryGeneratedColumn()
@@ -51,5 +53,6 @@ export class Order {
   @JoinColumn({ name: 'address_id' })
   address: Relation<Address>;
 
-   
+  @OneToMany(() => OrderItem, (orderItem) => orderItem.order)
+  items: Relation<OrderItem[]>;
 }
