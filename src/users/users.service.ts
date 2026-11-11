@@ -59,7 +59,7 @@ export class UsersService {
     }
   }
 
-  async findOne(id: number) {
+  async findOne(id: number) :Promise<User>{
     try {
       const user = await this.UserRepository.findOneBy({ id });
       if (!user) {

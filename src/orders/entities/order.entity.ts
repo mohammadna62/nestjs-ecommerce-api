@@ -18,8 +18,8 @@ export class Order {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column({ type: 'bigint' })
-  user_id: string;
+  @Column()
+  userId: number;
 
   @Column({
     type: 'enum',
@@ -35,7 +35,7 @@ export class Order {
   address_id: string | null;
 
   @Column({ type: 'bigint', default: 0 })
-  total_price: string;
+  total_price: number;
 
   @Column({ type: 'varchar', nullable: true })
   discount_code: string | null;

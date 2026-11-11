@@ -6,9 +6,9 @@ import { Address } from './entities/address.entity.js';
 import { User } from '../users/entities/user.entity.js';
 
 @Module({
-  imports:[TypeOrmModule.forFeature([Address,User])],
+  imports: [TypeOrmModule.forFeature([Address, User])],
   controllers: [AddressController],
   providers: [AddressService],
-  
+  exports: [AddressService],
 })
 export class AddressModule {}

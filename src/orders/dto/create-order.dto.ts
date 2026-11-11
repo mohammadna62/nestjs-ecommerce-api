@@ -21,7 +21,7 @@ export class CreateOrderDto {
 
   @IsNotEmpty({ message: 'Total price is required' })
   @IsNumberString({}, { message: 'Total price must be a valid numeric string' })
-  total_price: string;
+  total_price: number;
 
   @IsOptional()
   @IsNumberString({}, { message: 'Discount code must be a valid numeric string' })
@@ -33,7 +33,7 @@ export class CreateOrderDto {
 
   @IsOptional()
   @IsDateString({}, { message: 'Paid time must be a valid ISO date string' })
-  paid_time?: string;
+  paid_time?: Date;
 
 
   

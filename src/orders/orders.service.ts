@@ -1,26 +1,149 @@
-import { Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+  HttpException,
+} from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
 import { CreateOrderDto } from './dto/create-order.dto.js';
 import { UpdateOrderDto } from './dto/update-order.dto.js';
+import { Order } from './entities/order.entity.js';
+import { OrderItem } from './entities/order-item.entity.js';
+import { OrderStatus } from './enums/order-status.enum.js';
+import { UsersService } from '../users/users.service.js';
+import { User } from '../users/entities/user.entity.js';
+import { AddressService } from '../address/address.service.js';
+import { ProductsService } from '../products/products.service.js';
 
 @Injectable()
 export class OrdersService {
-  create(createOrderDto: CreateOrderDto) {
-    return 'This action adds a new order';
+  constructor(
+    @InjectRepository(Order)
+    private readonly OrderRepository: Repository<Order>,
+    @InjectRepository(OrderItem)
+    private readonly OrderItemRepository: Repository<OrderItem>,
+    private readonly userService: UsersService,
+    private readonly addressService: AddressService,
+    private readonly productService: ProductsService,
+  ) {}
+
+  async create(createOrderDto: CreateOrderDto, userId: number): Promise<Order> {
+    try {
+      const user = await this.userService.findOne(userId);
+      const address = await this.addressService.findOne(userId);
+
+      const newOrder = this.OrderRepository.create({
+        user,
+        address,
+        total_price: createOrderDto.total_price,
+        discount_code: createOrderDto.discount_code || null,
+        status: createOrderDto.status || OrderStatus.PENDING,
+        paid_time: createOrderDto.paid_time
+          ? new Date(createOrderDto.paid_time)
+          : null,
+      });
+
+      const saveOrder = await this.OrderRepository.save(newOrder);
+
+      if (createOrderDto.items && createOrderDto.items.length > 0) {
+        const orderItems = createOrderDto.items.map(async (item) => {
+          const product = await this.productService.findOne(item.productId);
+          const orderItem = this.OrderItemRepository.create({
+            order: saveOrder,
+            product,
+          });
+          return this.OrderItemRepository.save(orderItem)
+        });
+        await Promise.all(orderItems)
+      }
+
+      return saveOrder
+    } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      }
+      throw new BadRequestException('Error creating order');
+    }
   }
 
-  findAll() {
-    return `This action returns all orders`;
+  async findAll(limit: number = 10, page: number = 1) {
+    try {
+      const query = this.OrderRepository.createQueryBuilder('orders')
+        .leftJoinAndSelect('orders.items', 'items')
+        .leftJoinAndSelect('items.product', 'product')
+        .leftJoinAndSelect('orders.user', 'user')
+        .leftJoinAndSelect('orders.address', 'address')
+        .skip((page - 1) * limit)
+        .take(limit)
+        .orderBy('orders.created_at', 'DESC');
+
+      return await query.getMany();
+    } catch (error) {
+      throw new BadRequestException('Error retrieving orders');
+    }
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} order`;
+  async findOne(id: number) {
+    try {
+      const order = await this.OrderRepository.findOne({
+        where: { id },
+        relations: {
+          items: { product: true }, // بارگذاری آیتم‌ها و محصولات آن‌ها
+          user: true,
+          address: true,
+        },
+      });
+
+      if (!order) {
+        throw new NotFoundException(`Order with ID:${id} not found`);
+      }
+
+      return order;
+    } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      }
+      throw new BadRequestException('Error retrieving order');
+    }
   }
 
-  update(id: number, updateOrderDto: UpdateOrderDto) {
-    return `This action updates a #${id} order`;
+  async update(id: number, updateOrderDto: UpdateOrderDto) {
+    try {
+      const order = await this.findOne(id);
+
+      // آپدیت فیلدهای مجاز
+      if (updateOrderDto.address_id) {
+        order.address_id = updateOrderDto.address_id;
+      }
+      if (updateOrderDto.status) {
+        order.status = updateOrderDto.status;
+      }
+      if (updateOrderDto.paid_time) {
+        order.paid_time = new Date(updateOrderDto.paid_time);
+      }
+
+      return await this.OrderRepository.save(order);
+    } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      }
+      throw new BadRequestException('Error updating order');
+    }
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} order`;
+  async remove(id: number) {
+    try {
+      const result = await this.OrderRepository.delete(id);
+
+      if (result.affected === 0) {
+        throw new NotFoundException(`Order with ID:${id} not found`);
+      }
+    } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      }
+      throw new BadRequestException('Error deleting order');
+    }
   }
 }
