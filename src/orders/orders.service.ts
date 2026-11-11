@@ -113,8 +113,8 @@ export class OrdersService {
       const order = await this.findOne(id);
 
       // آپدیت فیلدهای مجاز
-      if (updateOrderDto.address_id) {
-        order.address_id = updateOrderDto.address_id;
+      if (updateOrderDto.addressId) {
+        order.addressId = updateOrderDto.addressId;
       }
       if (updateOrderDto.status) {
         order.status = updateOrderDto.status;

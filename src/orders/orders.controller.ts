@@ -1,34 +1,74 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  Res,
+  HttpStatus,
+  Query,
+} from '@nestjs/common';
 import { OrdersService } from './orders.service.js';
 import { CreateOrderDto } from './dto/create-order.dto.js';
 import { UpdateOrderDto } from './dto/update-order.dto.js';
+import type { Response } from 'express';
 
 @Controller('orders')
 export class OrdersController {
   constructor(private readonly ordersService: OrdersService) {}
 
   @Post()
-  create(@Body() createOrderDto: CreateOrderDto,@Param() id:number) {
-    return this.ordersService.create(createOrderDto, id);
+  async create(
+    @Body() createOrderDto: CreateOrderDto,
+    @Param() id: number,
+    @Res() res: Response,
+  ) {
+    const order = await this.ordersService.create(createOrderDto, id);
+
+    return res.status(HttpStatus.CREATED).json({
+      statusCode: HttpStatus.CREATED,
+      data: order,
+      message: 'Order created successfully',
+    });
   }
 
   @Get()
-  findAll() {
-    return this.ordersService.findAll();
+  async findAll(
+    @Res() res: Response,
+    @Query('limit') limit: number = 10,
+    @Query('page') page: number = 1,
+  ) {
+    const orders = await this.ordersService.findAll(limit=10 , page=1);
+    return res.status(HttpStatus.OK).json({
+      statusCode: HttpStatus.OK,
+      data: orders,
+      message: 'Orders retrieved successfully',
+    });
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.ordersService.findOne(+id);
+  async findOne(@Param('id') id: string, @Res() res: Response) {
+    const order = await this.ordersService.findOne(+id);
+    return res.status(HttpStatus.OK).json({
+      statusCode: HttpStatus.OK,
+      data: order,
+      message: 'Order retrieved successfully',
+    });
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateOrderDto: UpdateOrderDto) {
+  async update(
+    @Param('id') id: string,
+    @Body() updateOrderDto: UpdateOrderDto,
+    @Res() res: Response,
+  ) {
     return this.ordersService.update(+id, updateOrderDto);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
+  async remove(@Param('id') id: string, @Res() res: Response) {
     return this.ordersService.remove(+id);
   }
 }

@@ -32,7 +32,7 @@ export class Order {
   paid_time: Date | null;
 
   @Column({ type: 'bigint', nullable: true })
-  address_id: string | null;
+  addressId: number | null;
 
   @Column({ type: 'bigint', default: 0 })
   total_price: number;
