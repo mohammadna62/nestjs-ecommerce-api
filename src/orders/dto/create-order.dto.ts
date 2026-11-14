@@ -30,10 +30,6 @@ export class CreateOrderDto {
   @IsNumber({}, { message: 'Address must be number' })
   addressId: number;
 
-
-  @IsNumber({}, { message: 'Total price must be a valid numeric' })
-  total_price: number;
-
   @IsOptional()
  @IsString({message:"Discount must be number"})
   discount_code?: string;

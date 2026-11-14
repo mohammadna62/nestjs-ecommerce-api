@@ -36,7 +36,6 @@ export class OrdersService {
       const newOrder = this.OrderRepository.create({
         user,
         address,
-        total_price: createOrderDto.total_price,
         discount_code: createOrderDto.discount_code || null,
         status: createOrderDto.status || OrderStatus.PENDING,
         paid_time: createOrderDto.paid_time
@@ -45,22 +44,42 @@ export class OrdersService {
       });
 
       const saveOrder = await this.OrderRepository.save(newOrder);
-
+      let totalPrice = 0;
       if (createOrderDto.items && createOrderDto.items.length > 0) {
         const orderItems = createOrderDto.items.map(async (item) => {
           const product = await this.productService.findOne(item.productId);
+          totalPrice += product.price;
           const orderItem = this.OrderItemRepository.create({
             order: saveOrder,
             product,
           });
-          return this.OrderItemRepository.save(orderItem)
+          return this.OrderItemRepository.save(orderItem);
         });
-        await Promise.all(orderItems)
+        await Promise.all(orderItems);
+      }
+      await this.OrderRepository.update(
+        { id: saveOrder.id },
+        {
+          total_price: totalPrice,
+        },
+      );
+
+      const orderCompleteData = await this.OrderRepository.findOne({
+        where: { id: saveOrder.id },
+        relations: {
+          user: true,
+          address: true,
+          items: {
+            product: true,
+          },
+        },
+      });
+      if (!orderCompleteData) {
+        throw new NotFoundException(`Order with ID:${saveOrder.id} not found`);
       }
 
-      return saveOrder
+      return orderCompleteData;
     } catch (error) {
-        
       if (error instanceof HttpException) {
         throw error;
       }
@@ -113,7 +132,6 @@ export class OrdersService {
     try {
       const order = await this.findOne(id);
 
-  
       if (updateOrderDto.addressId) {
         order.addressId = updateOrderDto.addressId;
       }
