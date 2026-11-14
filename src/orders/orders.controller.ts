@@ -22,10 +22,9 @@ export class OrdersController {
   @Post()
   async create(
     @Body() createOrderDto: CreateOrderDto,
-    @Param() id: number,
     @Res() res: Response,
   ) {
-    const order = await this.ordersService.create(createOrderDto, id);
+    const order = await this.ordersService.create(createOrderDto);
 
     return res.status(HttpStatus.CREATED).json({
       statusCode: HttpStatus.CREATED,
@@ -40,7 +39,7 @@ export class OrdersController {
     @Query('limit') limit: number = 10,
     @Query('page') page: number = 1,
   ) {
-    const orders = await this.ordersService.findAll(limit=10 , page=1);
+    const orders = await this.ordersService.findAll(limit, page );
     return res.status(HttpStatus.OK).json({
       statusCode: HttpStatus.OK,
       data: orders,

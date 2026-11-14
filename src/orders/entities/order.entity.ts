@@ -50,7 +50,7 @@ export class Order {
   user: Relation<User>;
 
   @ManyToOne(() => Address, { onDelete: 'SET NULL', nullable: true })
-  @JoinColumn({ name: 'address_id' })
+  @JoinColumn({ name: 'addressId' })
   address: Relation<Address>;
 
   @OneToMany(() => OrderItem, (orderItem) => orderItem.order)

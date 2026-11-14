@@ -28,10 +28,10 @@ export class OrdersService {
     private readonly productService: ProductsService,
   ) {}
 
-  async create(createOrderDto: CreateOrderDto, userId: number): Promise<Order> {
+  async create(createOrderDto: CreateOrderDto): Promise<Order> {
     try {
-      const user = await this.userService.findOne(userId);
-      const address = await this.addressService.findOne(userId);
+      const user = await this.userService.findOne(createOrderDto.userId);
+      const address = await this.addressService.findOne(createOrderDto.userId);
 
       const newOrder = this.OrderRepository.create({
         user,
@@ -60,6 +60,7 @@ export class OrdersService {
 
       return saveOrder
     } catch (error) {
+        
       if (error instanceof HttpException) {
         throw error;
       }
@@ -89,7 +90,7 @@ export class OrdersService {
       const order = await this.OrderRepository.findOne({
         where: { id },
         relations: {
-          items: { product: true }, // بارگذاری آیتم‌ها و محصولات آن‌ها
+          items: { product: true },
           user: true,
           address: true,
         },
@@ -112,7 +113,7 @@ export class OrdersService {
     try {
       const order = await this.findOne(id);
 
-      // آپدیت فیلدهای مجاز
+  
       if (updateOrderDto.addressId) {
         order.addressId = updateOrderDto.addressId;
       }
