@@ -76,27 +76,35 @@ export class OrdersController {
     @Res() res: Response,
   ) {
     const responsePayment = await this.ordersService.startPayment(
-      paymentOrderDto.amount,
+      paymentOrderDto.orderId,
     );
 
     return res.status(HttpStatus.CREATED).json({
       statusCode: HttpStatus.CREATED,
-      data: {...responsePayment,payment_url:process.env.PAYMENT_URL+responsePayment.trackId},
+      data: {
+        ...responsePayment,
+        payment_url: process.env.PAYMENT_URL + responsePayment.trackId,
+      },
       message: 'Payment link created successfully',
     });
   }
   @Post('/verify-payment')
   async verifyPayment(
     @Body() verifyPaymentDto: VerifyPaymentDto,
+
     @Res() res: Response,
   ) {
     const responsePayment = await this.ordersService.verifyPayment(
       verifyPaymentDto.trackId,
+      verifyPaymentDto.orderId,
     );
 
     return res.status(HttpStatus.CREATED).json({
       statusCode: HttpStatus.CREATED,
-      data: {...responsePayment,payment_url:process.env.PAYMENT_URL+responsePayment.trackId},
+      data: {
+        ...responsePayment,
+        payment_url: process.env.PAYMENT_URL + responsePayment.trackId,
+      },
       message: 'Transaction Processed successfully',
     });
   }

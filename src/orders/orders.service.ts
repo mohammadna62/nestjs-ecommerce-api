@@ -168,27 +168,37 @@ export class OrdersService {
       throw new BadRequestException('Error deleting order');
     }
   }
-  async startPayment(amount: number) {
+  async startPayment(orderId: number) {
+    const order = await this.findOne(orderId);
     const request = await this.httpService.post(
       'https://gateway.zibal.ir/v1/request',
       {
         merchant: process.env.ZIBAL_MERCHANT,
-        amount: amount * 10,
-        callbackUrl:"http://localhost"
-      }
+        amount: order.total_price * 10,
+        callbackUrl: 'http://localhost',
+        orderId,
+      },
     ); //* (amount * 10 ) Convert Toman to Rial
     const constResponseBody = await lastValueFrom(request);
     return constResponseBody.data;
   }
-  async verifyPayment(trackId: number) {
+  async verifyPayment(trackId: number, orderId: number) {
     const request = await this.httpService.post(
       'https://gateway.zibal.ir/v1/verify',
       {
         merchant: process.env.ZIBAL_MERCHANT,
-        trackId: trackId
-      }
+        trackId: trackId,
+      },
     );
-    const constResponseBody = await lastValueFrom(request);
-    return constResponseBody.data;
+    const responseBody = await lastValueFrom(request);
+
+    if (responseBody.data.result === 100) {
+      const order = await this.findOne(orderId);
+      order.status = OrderStatus.COMPLETED
+      order.paid_time = new Date()
+      await this.OrderRepository.save(order)
+    }
+
+    return responseBody.data;
   }
 }
