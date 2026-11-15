@@ -7,11 +7,16 @@ import { OrderItem } from './entities/order-item.entity.js';
 import { UsersModule } from '../users/users.module.js';
 import { AddressModule } from '../address/address.module.js';
 import { ProductsModule } from '../products/products.module.js';
+import { HttpModule } from '@nestjs/axios';
 
 @Module({
-  imports:[TypeOrmModule.forFeature([Order , OrderItem]),UsersModule,
+  imports: [
+    TypeOrmModule.forFeature([Order, OrderItem]),
+    UsersModule,
     AddressModule,
-    ProductsModule],
+    ProductsModule,
+    HttpModule,
+  ],
   controllers: [OrdersController],
   providers: [OrdersService],
   exports: [OrdersService],

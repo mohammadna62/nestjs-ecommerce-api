@@ -14,16 +14,14 @@ import { OrdersService } from './orders.service.js';
 import { CreateOrderDto } from './dto/create-order.dto.js';
 import { UpdateOrderDto } from './dto/update-order.dto.js';
 import type { Response } from 'express';
+import { PaymentOrderDto } from './dto/payment-order.dto.js';
 
 @Controller('orders')
 export class OrdersController {
   constructor(private readonly ordersService: OrdersService) {}
 
   @Post()
-  async create(
-    @Body() createOrderDto: CreateOrderDto,
-    @Res() res: Response,
-  ) {
+  async create(@Body() createOrderDto: CreateOrderDto, @Res() res: Response) {
     const order = await this.ordersService.create(createOrderDto);
 
     return res.status(HttpStatus.CREATED).json({
@@ -39,7 +37,7 @@ export class OrdersController {
     @Query('limit') limit: number = 10,
     @Query('page') page: number = 1,
   ) {
-    const orders = await this.ordersService.findAll(limit, page );
+    const orders = await this.ordersService.findAll(limit, page);
     return res.status(HttpStatus.OK).json({
       statusCode: HttpStatus.OK,
       data: orders,
@@ -69,5 +67,21 @@ export class OrdersController {
   @Delete(':id')
   async remove(@Param('id') id: string, @Res() res: Response) {
     return this.ordersService.remove(+id);
+  }
+
+  @Post('/start-payment')
+  async startPayment(
+    @Body() paymentOrderDto: PaymentOrderDto,
+    @Res() res: Response,
+  ) {
+    const responsePayment = await this.ordersService.startPayment(
+      paymentOrderDto.amount,
+    );
+
+    return res.status(HttpStatus.CREATED).json({
+      statusCode: HttpStatus.CREATED,
+      data: responsePayment,
+      message: 'Order created successfully',
+    });
   }
 }

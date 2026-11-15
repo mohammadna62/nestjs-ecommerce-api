@@ -12,9 +12,11 @@ import { Order } from './entities/order.entity.js';
 import { OrderItem } from './entities/order-item.entity.js';
 import { OrderStatus } from './enums/order-status.enum.js';
 import { UsersService } from '../users/users.service.js';
-import { User } from '../users/entities/user.entity.js';
 import { AddressService } from '../address/address.service.js';
 import { ProductsService } from '../products/products.service.js';
+import { HttpService } from '@nestjs/axios';
+import { AxiosRequestConfig } from 'axios';
+import { firstValueFrom, lastValueFrom } from 'rxjs';
 
 @Injectable()
 export class OrdersService {
@@ -26,6 +28,7 @@ export class OrdersService {
     private readonly userService: UsersService,
     private readonly addressService: AddressService,
     private readonly productService: ProductsService,
+    private readonly httpService: HttpService,
   ) {}
 
   async create(createOrderDto: CreateOrderDto): Promise<Order> {
@@ -164,5 +167,17 @@ export class OrdersService {
       }
       throw new BadRequestException('Error deleting order');
     }
+  }
+  async startPayment(amount: number) {
+    const request = await this.httpService.post(
+      'https://gateway.zibal.ir/v1/request',
+      {
+        merchant: process.env.ZIBAL_MERCHANT,
+        amount: amount * 10,
+        callbackUrl:"http://localhost"
+      }
+    ); //* (amount * 10 ) Convert Toman to Rial
+    const constResponseBody = await lastValueFrom(request);
+    return constResponseBody.data;
   }
 }
