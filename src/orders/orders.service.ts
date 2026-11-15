@@ -180,4 +180,15 @@ export class OrdersService {
     const constResponseBody = await lastValueFrom(request);
     return constResponseBody.data;
   }
+  async verifyPayment(trackId: number) {
+    const request = await this.httpService.post(
+      'https://gateway.zibal.ir/v1/verify',
+      {
+        merchant: process.env.ZIBAL_MERCHANT,
+        trackId: trackId
+      }
+    );
+    const constResponseBody = await lastValueFrom(request);
+    return constResponseBody.data;
+  }
 }

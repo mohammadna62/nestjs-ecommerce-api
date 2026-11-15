@@ -15,6 +15,7 @@ import { CreateOrderDto } from './dto/create-order.dto.js';
 import { UpdateOrderDto } from './dto/update-order.dto.js';
 import type { Response } from 'express';
 import { PaymentOrderDto } from './dto/payment-order.dto.js';
+import { VerifyPaymentDto } from './dto/verify-payment.dto.js';
 
 @Controller('orders')
 export class OrdersController {
@@ -80,8 +81,23 @@ export class OrdersController {
 
     return res.status(HttpStatus.CREATED).json({
       statusCode: HttpStatus.CREATED,
-      data: responsePayment,
-      message: 'Order created successfully',
+      data: {...responsePayment,payment_url:process.env.PAYMENT_URL+responsePayment.trackId},
+      message: 'Payment link created successfully',
+    });
+  }
+  @Post('/verify-payment')
+  async verifyPayment(
+    @Body() verifyPaymentDto: VerifyPaymentDto,
+    @Res() res: Response,
+  ) {
+    const responsePayment = await this.ordersService.verifyPayment(
+      verifyPaymentDto.trackId,
+    );
+
+    return res.status(HttpStatus.CREATED).json({
+      statusCode: HttpStatus.CREATED,
+      data: {...responsePayment,payment_url:process.env.PAYMENT_URL+responsePayment.trackId},
+      message: 'Transaction Processed successfully',
     });
   }
 }
