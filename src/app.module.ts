@@ -1,4 +1,4 @@
-import {MiddlewareConsumer, Module } from '@nestjs/common';
+import { MiddlewareConsumer, Module } from '@nestjs/common';
 import { fileURLToPath } from 'node:url';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { dirname, join } from 'node:path';
@@ -14,7 +14,8 @@ import { ProductsModule } from './products/products.module.js';
 import { CategoriesModule } from './categories/categories.module.js';
 import { OrdersModule } from './orders/orders.module.js';
 import { LoggerMiddleware } from './middlewares/logger/logger.middleware.js';
-import { BodyLoggerMiddleware } from './middlewares/body-logger/body-logger.middleware.js';
+import { IpTrackerModule } from './ip-tracker/ip-tracker.module.js';
+import { IpTrackerMiddleware } from './ip-tracker/ip-tracker.middleware.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -25,10 +26,10 @@ const __dirname = dirname(__filename);
     ConfigModule.forRoot({
       isGlobal: true,
     }),
-    //*DB connection 
+    //*DB connection
     TypeOrmModule.forRoot({
       type: 'mysql',
-      host:  process.env.DB_HOST,
+      host: process.env.DB_HOST,
       port: Number(process.env.DB_PORT),
       username: process.env.DB_USERNAME,
       password: process.env.DB_PASSWORD,
@@ -44,12 +45,13 @@ const __dirname = dirname(__filename);
     ProductsModule,
     CategoriesModule,
     OrdersModule,
+    IpTrackerModule,
   ],
   controllers: [AppController],
   providers: [AppService],
 })
 export class AppModule {
-  configure(consumer:MiddlewareConsumer){
-    consumer.apply(LoggerMiddleware).forRoutes('*')
+  configure(consumer: MiddlewareConsumer) {
+    consumer.apply(LoggerMiddleware, IpTrackerMiddleware).forRoutes('*');
   }
 }
