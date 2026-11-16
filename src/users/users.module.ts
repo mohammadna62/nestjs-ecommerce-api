@@ -1,7 +1,4 @@
-import {
-  MiddlewareConsumer,
-  Module,
-} from '@nestjs/common';
+import { MiddlewareConsumer, Module, RequestMethod } from '@nestjs/common';
 
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { UsersService } from './users.service.js';
@@ -15,8 +12,8 @@ import { LoggerMiddleware } from '../middlewares/logger/logger.middleware.js';
   providers: [UsersService],
   exports: [UsersService],
 })
-export class UsersModule  {
-  configure(consumer: MiddlewareConsumer) {
-    consumer.apply(LoggerMiddleware).forRoutes(UsersController);
-  }
+export class UsersModule {
+  // configure(consumer: MiddlewareConsumer) {
+  //   consumer.apply(LoggerMiddleware).forRoutes(UsersController);
+  // }
 }

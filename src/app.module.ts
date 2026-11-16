@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import {MiddlewareConsumer, Module } from '@nestjs/common';
 import { fileURLToPath } from 'node:url';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { dirname, join } from 'node:path';
@@ -13,6 +13,7 @@ import { TicketsModule } from './tickets/tickets.module.js';
 import { ProductsModule } from './products/products.module.js';
 import { CategoriesModule } from './categories/categories.module.js';
 import { OrdersModule } from './orders/orders.module.js';
+import { LoggerMiddleware } from './middlewares/logger/logger.middleware.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -46,4 +47,8 @@ const __dirname = dirname(__filename);
   controllers: [AppController],
   providers: [AppService],
 })
-export class AppModule {}
+export class AppModule {
+  configure(consumer:MiddlewareConsumer){
+    consumer.apply(LoggerMiddleware).forRoutes('*')
+  }
+}
