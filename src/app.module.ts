@@ -14,6 +14,7 @@ import { ProductsModule } from './products/products.module.js';
 import { CategoriesModule } from './categories/categories.module.js';
 import { OrdersModule } from './orders/orders.module.js';
 import { LoggerMiddleware } from './middlewares/logger/logger.middleware.js';
+import { BodyLoggerMiddleware } from './middlewares/body-logger/body-logger.middleware.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -49,6 +50,6 @@ const __dirname = dirname(__filename);
 })
 export class AppModule {
   configure(consumer:MiddlewareConsumer){
-    consumer.apply(LoggerMiddleware).forRoutes('*')
+    consumer.apply(LoggerMiddleware, BodyLoggerMiddleware).forRoutes('*')
   }
 }
