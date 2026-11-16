@@ -50,6 +50,6 @@ const __dirname = dirname(__filename);
 })
 export class AppModule {
   configure(consumer:MiddlewareConsumer){
-    consumer.apply(LoggerMiddleware, BodyLoggerMiddleware).forRoutes('*')
+    consumer.apply(LoggerMiddleware).forRoutes('*')
   }
 }
