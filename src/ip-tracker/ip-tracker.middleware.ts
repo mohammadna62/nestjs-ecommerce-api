@@ -6,7 +6,7 @@ import { Request, Response } from 'express';
 export class IpTrackerMiddleware implements NestMiddleware {
   constructor(private readonly ipTrackerService: IpTrackerService) {}
   async use(req: Request, res: Response, next: () => void) {
-    await this.ipTrackerService.ipTracker(req.ip);
+    await this.ipTrackerService.track(req.ip);
     next();
   }
 }
