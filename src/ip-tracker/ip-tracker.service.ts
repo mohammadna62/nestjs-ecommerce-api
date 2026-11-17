@@ -1,9 +1,7 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, HttpException, HttpStatus } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { IpRecord } from './entities/ip-record.entity.js';
 import { Repository } from 'typeorm';
-import { NotFoundError } from 'rxjs';
-import { log } from 'console';
 
 @Injectable()
 export class IpTrackerService {
@@ -29,7 +27,7 @@ export class IpTrackerService {
       let newRecord = this.ipTrackerRepository.create({
         ip,
         requestCount: 1,
-        windowStart: nowTime,
+        windowStart: nowTimeTh,
         isBlocked: false,
         blockUntil: null,
       });
@@ -37,17 +35,25 @@ export class IpTrackerService {
       console.log(`[${ip}] sent first Request`);
       return;
     }
+    // check block ip
+    if (
+      record.isBlocked &&
+      record.blockUntil &&
+      nowTimeTh < record.blockUntil
+    ) {
+      throw new HttpException('You are blocked for 2 minutes', 429);
+    }
     // calculate window end
     const windowEnd = new Date(
-      record.windowStart.getTime() +
-        this.WINDOW_MINUTE * 60 * 1000 +
-        this.TEHRAN_TIMEZONE,
+      record.windowStart.getTime() + this.WINDOW_MINUTE * 60 * 1000,
     );
 
     // refresh record
     if (nowTimeTh > windowEnd) {
       record.requestCount = 1;
-      record.windowStart = nowTime;
+      record.windowStart = nowTimeTh;
+      record.blockUntil = null;
+      record.isBlocked = false;
     } else {
       if ((record?.requestCount ?? 0) >= this.MAX_REQUEST) {
         record.isBlocked = true;
@@ -62,5 +68,8 @@ export class IpTrackerService {
     }
 
     await this.ipTrackerRepository.save(record);
+    if(record.isBlocked){
+      throw new HttpException('You are blocked for 2 minutes', 429);
+    }
   }
 }
