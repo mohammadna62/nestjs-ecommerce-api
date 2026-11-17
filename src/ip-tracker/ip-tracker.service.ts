@@ -3,12 +3,13 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { IpRecord } from './entities/ip-record.entity.js';
 import { Repository } from 'typeorm';
 import { NotFoundError } from 'rxjs';
+import { log } from 'console';
 
 @Injectable()
 export class IpTrackerService {
   private readonly MAX_REQUEST = 4;
   private readonly WINDOW_MINUTE = 1;
-  private readonly BLOCK_MINUTE = 1;
+  private readonly BLOCK_MINUTE = 2;
   private readonly TEHRAN_TIMEZONE = 3.5 * 60 * 60 * 1000;
   constructor(
     @InjectRepository(IpRecord)
@@ -22,6 +23,7 @@ export class IpTrackerService {
     let record = await this.ipTrackerRepository.findOne({
       where: { ip },
     });
+
     // create first record
     if (!record) {
       let newRecord = this.ipTrackerRepository.create({
@@ -47,8 +49,18 @@ export class IpTrackerService {
       record.requestCount = 1;
       record.windowStart = nowTime;
     } else {
-      record.requestCount += 1;
+      if ((record?.requestCount ?? 0) >= this.MAX_REQUEST) {
+        record.isBlocked = true;
+        record.blockUntil = new Date(
+          nowTime.getTime() +
+            this.BLOCK_MINUTE * 60 * 1000 +
+            this.TEHRAN_TIMEZONE,
+        );
+      } else {
+        record.requestCount += 1;
+      }
     }
+
     await this.ipTrackerRepository.save(record);
   }
 }
