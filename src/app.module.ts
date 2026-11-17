@@ -16,6 +16,7 @@ import { OrdersModule } from './orders/orders.module.js';
 import { LoggerMiddleware } from './middlewares/logger/logger.middleware.js';
 import { IpTrackerModule } from './ip-tracker/ip-tracker.module.js';
 import { IpTrackerMiddleware } from './ip-tracker/ip-tracker.middleware.js';
+import { BodyLoggerMiddleware } from './middlewares/body-logger/body-logger.middleware.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -52,6 +53,6 @@ const __dirname = dirname(__filename);
 })
 export class AppModule {
   configure(consumer: MiddlewareConsumer) {
-    consumer.apply(LoggerMiddleware, IpTrackerMiddleware).forRoutes('*');
+    consumer.apply(LoggerMiddleware, IpTrackerMiddleware,BodyLoggerMiddleware).forRoutes('*');
   }
 }
