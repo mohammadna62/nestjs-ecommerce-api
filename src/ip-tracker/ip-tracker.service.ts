@@ -6,7 +6,7 @@ import { NotFoundError } from 'rxjs';
 
 @Injectable()
 export class IpTrackerService {
-  private readonly MAX_REQUEST = 10;
+  private readonly MAX_REQUEST = 4;
   private readonly WINDOW_MINUTE = 1;
   private readonly BLOCK_MINUTE = 1;
   private readonly TEHRAN_TIMEZONE = 3.5 * 60 * 60 * 1000;
@@ -15,10 +15,9 @@ export class IpTrackerService {
     private readonly ipTrackerRepository: Repository<IpRecord>,
   ) {}
   async track(ip: any) {
-
     // now times
     const nowTime = new Date();
-    const nowTimeTh = new Date(nowTime.getTime()+this.TEHRAN_TIMEZONE);
+    const nowTimeTh = new Date(nowTime.getTime() + this.TEHRAN_TIMEZONE);
 
     let record = await this.ipTrackerRepository.findOne({
       where: { ip },
@@ -43,13 +42,13 @@ export class IpTrackerService {
         this.TEHRAN_TIMEZONE,
     );
 
-    // refresh record 
-    if(nowTimeTh> windowEnd){
+    // refresh record
+    if (nowTimeTh > windowEnd) {
       record.requestCount = 1;
-      record.windowStart = nowTime
-
-      await this.ipTrackerRepository.save(record)
-
+      record.windowStart = nowTime;
+    } else {
+      record.requestCount += 1;
     }
+    await this.ipTrackerRepository.save(record);
   }
 }
