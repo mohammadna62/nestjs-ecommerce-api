@@ -15,16 +15,14 @@ import { CreateUserDto } from './dto/create-user.dto.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
 import type { Response } from 'express';
 import UserRoleEnum from './enums/userRoleEnum.js';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
-
-
+import { ApiExcludeController, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 @ApiTags('Users Management')
 @Controller('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
-  
-  @ApiOperation({summary:"Create new user"})
+
+  @ApiOperation({ summary: 'Create new user' })
   @Post()
   async create(@Body() createUserDto: CreateUserDto, @Res() res: Response) {
     const newUser = await this.usersService.create(createUserDto);
@@ -78,7 +76,7 @@ export class UsersController {
 
   @Delete(':id')
   async remove(@Param('id') id: string, @Res() res: Response) {
-   await this.usersService.remove(+id);
+    await this.usersService.remove(+id);
 
     return res.status(HttpStatus.OK).json({
       statusCode: HttpStatus.OK,
