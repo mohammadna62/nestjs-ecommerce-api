@@ -9,6 +9,7 @@ import {
   Res,
   HttpStatus,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 import { UsersService } from './users.service.js';
 import { CreateUserDto } from './dto/create-user.dto.js';
@@ -16,6 +17,7 @@ import { UpdateUserDto } from './dto/update-user.dto.js';
 import type { Response } from 'express';
 import UserRoleEnum from './enums/userRoleEnum.js';
 import { ApiExcludeController, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 
 @ApiTags('Users Management')
 @Controller('users')
@@ -48,7 +50,7 @@ export class UsersController {
       message: 'User data retrieved successfully',
     });
   }
-
+  @UseGuards(JwtAuthGuard)
   @Get(':id')
   async findOne(@Param('id') id: string, @Res() res: Response) {
     const user = await this.usersService.findOne(+id);
