@@ -13,7 +13,11 @@ import {
 import { CategoriesService } from './categories.service.js';
 import { CreateCategoryDto } from './dto/create-category.dto.js';
 import type { Response } from 'express';
+import { ApiTags } from '@nestjs/swagger';
 
+
+
+@ApiTags("Categories Management")
 @Controller('categories')
 export class CategoriesController {
   constructor(private readonly categoriesService: CategoriesService) {}

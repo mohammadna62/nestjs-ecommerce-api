@@ -3,7 +3,10 @@ import { AuthService } from './auth.service.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 import type { Response } from 'express';
+import { ApiTags } from '@nestjs/swagger';
 
+
+@ApiTags("Authentication Management")
 @Controller('auth')
 export class AuthController {
   constructor(private authService: AuthService) {}

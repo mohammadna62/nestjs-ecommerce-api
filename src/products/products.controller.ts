@@ -15,7 +15,11 @@ import { CreateProductDto } from './dto/create-product.dto.js';
 import { UpdateProductDto } from './dto/update-product.dto.js';
 import type { Response } from 'express';
 import { BookmarkProductDto } from './dto/bookmark-product.dto.js';
+import { ApiTags } from '@nestjs/swagger';
 
+
+
+@ApiTags("Product Management")
 @Controller('products')
 export class ProductsController {
   constructor(private readonly productsService: ProductsService) {}

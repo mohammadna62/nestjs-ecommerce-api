@@ -16,7 +16,11 @@ import { UpdateOrderDto } from './dto/update-order.dto.js';
 import type { Response } from 'express';
 import { PaymentOrderDto } from './dto/payment-order.dto.js';
 import { VerifyPaymentDto } from './dto/verify-payment.dto.js';
+import { ApiTags } from '@nestjs/swagger';
 
+
+
+@ApiTags("Order Management")
 @Controller('orders')
 export class OrdersController {
   constructor(private readonly ordersService: OrdersService) {}

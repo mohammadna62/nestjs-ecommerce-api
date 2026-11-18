@@ -12,7 +12,11 @@ import { TicketsService } from './tickets.service.js';
 import { CreateTicketDto } from './dto/create-ticket.dto.js';
 
 import type { Response } from 'express';
+import { ApiTags } from '@nestjs/swagger';
 
+
+
+@ApiTags("Tickets Management")
 @Controller('tickets')
 export class TicketsController {
   constructor(private readonly ticketsService: TicketsService) {}

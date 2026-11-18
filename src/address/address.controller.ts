@@ -13,7 +13,10 @@ import { AddressService } from './address.service.js';
 import { CreateAddressDto } from './dto/create-address.dto.js';
 import { UpdateAddressDto } from './dto/update-address.dto.js';
 import type { Response } from 'express';
+import { ApiTags } from '@nestjs/swagger';
 
+
+@ApiTags("Address Management")
 @Controller('address')
 export class AddressController {
   constructor(private readonly addressService: AddressService) {}
