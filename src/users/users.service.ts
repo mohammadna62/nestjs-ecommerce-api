@@ -25,14 +25,15 @@ export class UsersService {
         true,
       );
       if (!alreadyUser) {
-        const { password } = createUserDto;
-        const hashedPassword = await bcrypt.hash(password, 10);
+        const hashedPassword = await bcrypt.hash(createUserDto.password, 10);
+
         const newUser = this.UserRepository.create({
           display_name: createUserDto.display_name,
           password: hashedPassword,
           mobile: createUserDto.mobile,
           role: createUserDto.role,
         });
+
         return await this.UserRepository.save(newUser);
       } else {
         throw new BadRequestException(
@@ -59,7 +60,7 @@ export class UsersService {
     }
   }
 
-  async findOne(id: number) :Promise<User>{
+  async findOne(id: number): Promise<User> {
     try {
       const user = await this.UserRepository.findOneBy({ id });
       if (!user) {
@@ -72,17 +73,13 @@ export class UsersService {
     }
   }
   async findOneByMobile(mobile: string, checkExist: boolean = false) {
-    try {
-      const user = await this.UserRepository.findOneBy({ mobile });
+    const user = await this.UserRepository.findOneBy({ mobile });
 
-      if (!checkExist && !user) {
-        throw new NotFoundException('User not found');
-      }
-
-      return user;
-    } catch (error) {
-      throw new BadRequestException('Error retrieving user with mobile number');
+    if (!user && !checkExist) {
+      throw new NotFoundException('User not found');
     }
+
+    return user;
   }
   async update(id: number, updateUserDto: UpdateUserDto) {
     try {
@@ -134,7 +131,7 @@ export class UsersService {
       throw new BadRequestException('Error adding data');
     }
   }
-  async removeProductFromBasket(userId: number, product:any) {
+  async removeProductFromBasket(userId: number, product: any) {
     try {
       const user = await this.UserRepository.findOne({
         where: { id: userId },
@@ -143,19 +140,21 @@ export class UsersService {
       if (!user) {
         throw new NotFoundException('User not found');
       }
-      const productIndex = user.basket_items.findIndex(item=>item.id ===product.id)
-      if(productIndex ===-1){
-        throw new NotFoundException('Product not found in the basket')
+      const productIndex = user.basket_items.findIndex(
+        (item) => item.id === product.id,
+      );
+      if (productIndex === -1) {
+        throw new NotFoundException('Product not found in the basket');
       }
 
-      user.basket_items.splice(productIndex, 1)
+      user.basket_items.splice(productIndex, 1);
 
-      return await this.UserRepository.save(user)
+      return await this.UserRepository.save(user);
     } catch (error) {
       if (error instanceof NotFoundException) {
         throw error;
       }
-       throw new BadRequestException('Error adding data');
+      throw new BadRequestException('Error adding data');
     }
   }
 }
