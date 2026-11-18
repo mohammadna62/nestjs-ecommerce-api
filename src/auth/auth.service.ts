@@ -1,8 +1,8 @@
 import { BadRequestException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
-import { UsersService } from '../../users/users.service.js';
-import UserRoleEnum from '../../users/enums/userRoleEnum.js';
+import { UsersService } from '../users/users.service.js';
+import UserRoleEnum from '../users/enums/userRoleEnum.js';
 
 @Injectable()
 export class AuthService {
