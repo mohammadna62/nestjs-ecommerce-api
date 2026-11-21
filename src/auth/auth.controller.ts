@@ -4,7 +4,9 @@ import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 import type { Response } from 'express';
 import { ApiTags, ApiOperation, ApiBody, ApiResponse } from '@nestjs/swagger';
+import { Public } from './decorators/public.decorator.js';
 
+@Public()
 @ApiTags('Authentication Management')
 @Controller('auth')
 export class AuthController {

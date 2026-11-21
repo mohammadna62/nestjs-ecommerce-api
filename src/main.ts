@@ -2,13 +2,11 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
 import { ValidationPipe } from '@nestjs/common';
 import {DocumentBuilder, SwaggerModule} from '@nestjs/swagger'
-import { JwtAuthGuard } from './auth/guards/jwt-auth.guard.js';
-
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-   //* Auth Guard
-    app.useGlobalGuards(new JwtAuthGuard())
+
+   
 
 
    app.useGlobalPipes(new ValidationPipe)
