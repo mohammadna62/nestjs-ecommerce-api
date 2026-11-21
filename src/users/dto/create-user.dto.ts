@@ -1,48 +1,72 @@
+
 import {
   IsEnum,
   IsNotEmpty,
   IsOptional,
   IsString,
-  isString,
-  Length,
   Matches,
   MaxLength,
   MinLength,
 } from 'class-validator';
-import UserRoleEnum from '../enums/userRoleEnum.js';
+
 import { Transform } from 'class-transformer';
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import {
+  ApiProperty,
+  ApiPropertyOptional,
+} from '@nestjs/swagger';
+
+import UserRoleEnum from '../enums/userRoleEnum.js';
 
 export class CreateUserDto {
-  @ApiProperty({ example: '0912123456789', description: 'Mobile Number' })
-  @IsNotEmpty({ message: 'Mobile not be empty' })
-  @IsString({ message: 'Mobile must be string' })
+  @ApiProperty({
+    example: '09123456789',
+    description: 'User mobile number (exactly 11 digits)',
+    type: String,
+  })
+  @IsNotEmpty({ message: 'Mobile must not be empty' })
+  @IsString({ message: 'Mobile must be a string' })
   @Matches(/^\d{11}$/, {
     message: 'Mobile must be exactly 11 digits',
   })
-  @Transform(({ value }) => value.trim())
+  @Transform(({ value }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
   mobile: string;
 
-  @ApiProperty({ example: 'Alex', description: ' Display Name' })
-  @IsString({ message: 'Name must be string' })
-  @IsNotEmpty({ message: 'Name not be empty' })
+  @ApiProperty({
+    example: 'Alex',
+    description: 'User display name',
+    type: String,
+  })
+  @IsString({ message: 'Name must be a string' })
+  @IsNotEmpty({ message: 'Name must not be empty' })
   display_name: string;
 
-  @ApiPropertyOptional({ example: '12345678', description: 'Password' })
-  @IsString({ message: 'Password must be string' })
-  @IsOptional()
-  @MinLength(8, { message: 'Password must be min 8 character' })
-  @MaxLength(16, { message: 'Password must be max 16 character' })
+  @ApiProperty({
+    example: '12345678',
+    description: 'User password (8 to 16 characters)',
+    type: String,
+    minLength: 8,
+    maxLength: 16,
+  })
+  @IsString({ message: 'Password must be a string' })
+  @IsNotEmpty({ message: 'Password must not be empty' })
+  @MinLength(8, {
+    message: 'Password must be at least 8 characters',
+  })
+  @MaxLength(16, {
+    message: 'Password must not exceed 16 characters',
+  })
   password: string;
 
-  @ApiPropertyOptional({ 
+  @ApiPropertyOptional({
     enum: UserRoleEnum,
-    description:"User Role",
-    example:"user"
-   })
-  @IsEnum(UserRoleEnum, {
-    message: 'Status must be User or Admin',
+    description: 'User role',
+    example: 'user',
   })
   @IsOptional()
-  role: UserRoleEnum;
+  @IsEnum(UserRoleEnum, {
+    message: 'Role must be a valid user role',
+  })
+  role?: UserRoleEnum;
 }

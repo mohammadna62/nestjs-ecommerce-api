@@ -1,44 +1,91 @@
+
 import {
   Controller,
   Get,
   Post,
   Body,
-  Patch,
   Param,
   Delete,
   Query,
   Res,
   HttpStatus,
+  DefaultValuePipe,
+  ParseIntPipe,
 } from '@nestjs/common';
 import { CategoriesService } from './categories.service.js';
 import { CreateCategoryDto } from './dto/create-category.dto.js';
 import type { Response } from 'express';
-import { ApiTags } from '@nestjs/swagger';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiParam,
+  ApiQuery,
+  ApiBody,
+} from '@nestjs/swagger';
 
-
-
-@ApiTags("Categories Management")
+@ApiTags('Categories Management')
 @Controller('categories')
 export class CategoriesController {
   constructor(private readonly categoriesService: CategoriesService) {}
 
   @Post()
+  @ApiOperation({
+    summary: 'Create a new category',
+    description: 'Creates a new product category.',
+  })
+  @ApiBody({
+    type: CreateCategoryDto,
+  })
+  @ApiResponse({
+    status: 201,
+    description: 'Category created successfully',
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Invalid category data',
+  })
   async create(
     @Body() createCategoryDto: CreateCategoryDto,
     @Res() res: Response,
   ) {
     const category = await this.categoriesService.create(createCategoryDto);
+
     return res.status(HttpStatus.CREATED).json({
       statusCode: HttpStatus.CREATED,
-      date: category,
-      message: 'Category create successfully',
+      data: category,
+      message: 'Category created successfully',
     });
   }
 
   @Get()
+  @ApiOperation({
+    summary: 'Retrieve all categories',
+    description: 'Returns a paginated list of product categories.',
+  })
+  @ApiQuery({
+    name: 'limit',
+    required: false,
+    type: Number,
+    example: 10,
+    description: 'Number of categories per page',
+  })
+  @ApiQuery({
+    name: 'page',
+    required: false,
+    type: Number,
+    example: 1,
+    description: 'Page number',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Categories retrieved successfully',
+  })
   async findAll(
-    @Query('limit') limit: number = 10,
-    @Query('page') page: number = 1,
+    @Query('limit', new DefaultValuePipe(10), ParseIntPipe)
+limit: number,
+    @Query('page', new DefaultValuePipe(1), ParseIntPipe)
+page: number,
     @Res() res: Response,
   ) {
     const categories = await this.categoriesService.findAll(limit, page);
@@ -49,9 +96,28 @@ export class CategoriesController {
       message: 'Categories retrieved successfully',
     });
   }
-  @Get()
-  async findOne(@Param() id: number, @Res() res: Response) {
-    const category = await this.categoriesService.findAll(id);
+
+  @Get(':id')
+  @ApiOperation({
+    summary: 'Retrieve a category by ID',
+    description: 'Returns the details of a specific product category.',
+  })
+  @ApiParam({
+    name: 'id',
+    type: Number,
+    example: 1,
+    description: 'Category ID',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Category retrieved successfully',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Category not found',
+  })
+  async findOne(@Param('id') id: string, @Res() res: Response) {
+    const category = await this.categoriesService.findOne(+id);
 
     return res.status(HttpStatus.OK).json({
       statusCode: HttpStatus.OK,
@@ -61,13 +127,31 @@ export class CategoriesController {
   }
 
   @Delete(':id')
+  @ApiOperation({
+    summary: 'Delete a category',
+    description: 'Deletes a product category by its ID.',
+  })
+  @ApiParam({
+    name: 'id',
+    type: Number,
+    example: 1,
+    description: 'Category ID',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Category deleted successfully',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Category not found',
+  })
   async remove(@Param('id') id: string, @Res() res: Response) {
-   await this.categoriesService.remove(+id);
+    await this.categoriesService.remove(+id);
+
     return res.status(HttpStatus.OK).json({
       statusCode: HttpStatus.OK,
       data: null,
-      message: 'Category deleted Successfully',
+      message: 'Category deleted successfully',
     });
   }
-  
 }

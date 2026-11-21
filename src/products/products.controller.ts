@@ -1,3 +1,4 @@
+
 import {
   Controller,
   Get,
@@ -9,128 +10,321 @@ import {
   Res,
   HttpStatus,
   Query,
+  DefaultValuePipe,
+  ParseIntPipe,
 } from '@nestjs/common';
+
 import { ProductsService } from './products.service.js';
 import { CreateProductDto } from './dto/create-product.dto.js';
 import { UpdateProductDto } from './dto/update-product.dto.js';
-import type { Response } from 'express';
 import { BookmarkProductDto } from './dto/bookmark-product.dto.js';
-import { ApiTags } from '@nestjs/swagger';
 
+import type { Response } from 'express';
 
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiParam,
+  ApiQuery,
+  ApiBody,
+} from '@nestjs/swagger';
 
-@ApiTags("Product Management")
+@ApiTags('Product Management')
 @Controller('products')
 export class ProductsController {
-  constructor(private readonly productsService: ProductsService) {}
+  constructor(
+    private readonly productsService: ProductsService,
+  ) {}
 
+  // Create a new product
   @Post()
+  @ApiOperation({
+    summary: 'Create a new product',
+    description: 'Creates a new product in the store.',
+  })
+  @ApiBody({
+    type: CreateProductDto,
+  })
+  @ApiResponse({
+    status: HttpStatus.CREATED,
+    description: 'Product created successfully.',
+  })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'Invalid product data.',
+  })
   async create(
     @Body() createProductDto: CreateProductDto,
     @Res() res: Response,
   ) {
-    const newProduct = await this.productsService.create(createProductDto);
+    const product = await this.productsService.create(
+      createProductDto,
+    );
+
     return res.status(HttpStatus.CREATED).json({
-      statusCode: HttpStatus.CREATED,
-      data: newProduct,
-      message: 'New Product created successfully',
+      message: 'Product created successfully',
+      data: product,
     });
   }
 
+  // Get all products with pagination
   @Get()
+  @ApiOperation({
+    summary: 'Get all products',
+    description: 'Returns a paginated list of products.',
+  })
+  @ApiQuery({
+    name: 'limit',
+    required: false,
+    type: Number,
+    example: 10,
+    description: 'Number of products per page',
+  })
+  @ApiQuery({
+    name: 'page',
+    required: false,
+    type: Number,
+    example: 1,
+    description: 'Page number',
+  })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Products retrieved successfully.',
+  })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'Invalid pagination parameters.',
+  })
   async findAll(
-    @Query('limit') limit: number = 10,
-    @Query('page') page: number = 1,
+    @Query('limit', new DefaultValuePipe(10), ParseIntPipe)
+    limit: number,
+
+    @Query('page', new DefaultValuePipe(1), ParseIntPipe)
+    page: number,
+
     @Res() res: Response,
   ) {
-    const products = await this.productsService.findAll(page, limit);
+    const products = await this.productsService.findAll(
+      page,
+      limit,
+    );
+
     return res.status(HttpStatus.OK).json({
-      statusCode: HttpStatus.OK,
+      message: 'Products retrieved successfully',
       data: products,
-      message: 'Product data retrieved successfully',
     });
   }
 
+  // Get a product by ID
   @Get(':id')
-  async findOne(@Param('id') id: string, @Res() res: Response) {
-    const product = await this.productsService.findOne(+id);
+  @ApiOperation({
+    summary: 'Get a product by ID',
+    description: 'Returns details of a specific product.',
+  })
+  @ApiParam({
+    name: 'id',
+    type: Number,
+    example: 1,
+    description: 'Product ID',
+  })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Product retrieved successfully.',
+  })
+  @ApiResponse({
+    status: HttpStatus.NOT_FOUND,
+    description: 'Product not found.',
+  })
+  async findOne(
+    @Param('id', ParseIntPipe) id: number,
+    @Res() res: Response,
+  ) {
+    const product = await this.productsService.findOne(id);
+
     return res.status(HttpStatus.OK).json({
-      statusCode: HttpStatus.OK,
-      data: product,
       message: 'Product retrieved successfully',
+      data: product,
     });
   }
 
+  // Update a product
   @Patch(':id')
+  @ApiOperation({
+    summary: 'Update a product',
+    description: 'Updates the information of an existing product.',
+  })
+  @ApiParam({
+    name: 'id',
+    type: Number,
+    example: 1,
+    description: 'Product ID',
+  })
+  @ApiBody({
+    type: UpdateProductDto,
+  })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Product updated successfully.',
+  })
+  @ApiResponse({
+    status: HttpStatus.NOT_FOUND,
+    description: 'Product not found.',
+  })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'Invalid product data.',
+  })
   async update(
-    @Param('id') id: string,
+    @Param('id', ParseIntPipe) id: number,
     @Body() updateProductDto: UpdateProductDto,
     @Res() res: Response,
   ) {
-    const product = await this.productsService.update(+id, updateProductDto);
+    const product = await this.productsService.update(
+      id,
+      updateProductDto,
+    );
+
     return res.status(HttpStatus.OK).json({
-      statusCode: HttpStatus.OK,
-      data: product,
       message: 'Product updated successfully',
+      data: product,
     });
   }
+
+  // Remove a product from the shopping basket
   @Delete('remove-basket')
+  @ApiOperation({
+    summary: 'Remove a product from the shopping basket',
+    description:
+      "Removes the specified product from the user's shopping basket.",
+  })
+  @ApiBody({
+    type: BookmarkProductDto,
+  })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Product removed from basket successfully.',
+  })
+  @ApiResponse({
+    status: HttpStatus.NOT_FOUND,
+    description: 'Product or user not found.',
+  })
   async removeItemFromBasket(
     @Body() bookmarkProductDto: BookmarkProductDto,
     @Res() res: Response,
   ) {
-     await this.productsService.removeProductFromBasket(
-      bookmarkProductDto.user_id,
-      bookmarkProductDto.product_id,
+    const { user_id, product_id } = bookmarkProductDto;
+
+    await this.productsService.removeProductFromBasket(
+      user_id,
+      product_id,
     );
 
     return res.status(HttpStatus.OK).json({
-      statusCode: HttpStatus.OK,
-      data: null,
-      message: 'Items deleted to basket successfully',
+      message: 'Product removed from basket successfully',
     });
   }
 
+  // Delete a product
   @Delete(':id')
-  async remove(@Param('id') id: string, @Res() res: Response) {
-    await this.productsService.remove(+id);
+  @ApiOperation({
+    summary: 'Delete a product',
+    description: 'Deletes a product from the store.',
+  })
+  @ApiParam({
+    name: 'id',
+    type: Number,
+    example: 1,
+    description: 'Product ID',
+  })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Product deleted successfully.',
+  })
+  @ApiResponse({
+    status: HttpStatus.NOT_FOUND,
+    description: 'Product not found.',
+  })
+  async remove(
+    @Param('id', ParseIntPipe) id: number,
+    @Res() res: Response,
+  ) {
+    await this.productsService.remove(id);
+
     return res.status(HttpStatus.OK).json({
-      statusCode: HttpStatus.OK,
-      data: null,
-      message: 'Product deleted Successfully',
+      message: 'Product deleted successfully',
     });
   }
 
+  // Toggle bookmark for a product
   @Post('bookmark-product')
+  @ApiOperation({
+    summary: 'Bookmark or unbookmark a product',
+    description:
+      "Adds or removes a product from the user's bookmarks.",
+  })
+  @ApiBody({
+    type: BookmarkProductDto,
+  })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Bookmark operation completed successfully.',
+  })
+  @ApiResponse({
+    status: HttpStatus.NOT_FOUND,
+    description: 'User or product not found.',
+  })
   async bookmarkProduct(
     @Body() bookmarkProductDto: BookmarkProductDto,
     @Res() res: Response,
   ) {
-    const bookmarkProduct = await this.productsService.toggleBookmark(
-      bookmarkProductDto.user_id,
-      bookmarkProductDto.product_id,
+    const { user_id, product_id } = bookmarkProductDto;
+
+    const result = await this.productsService.toggleBookmark(
+      user_id,
+      product_id,
     );
 
     return res.status(HttpStatus.OK).json({
-      statusCode: HttpStatus.OK,
-      data: bookmarkProduct,
-      message: 'Toggled bookmark successfully ',
+      message: result
+        ? 'Product bookmarked successfully'
+        : 'Product removed from bookmarks successfully',
+      data: result,
     });
   }
 
+  // Add a product to the shopping basket
   @Post('add-basket')
+  @ApiOperation({
+    summary: 'Add a product to the shopping basket',
+    description:
+      "Adds the specified product to the user's shopping basket.",
+  })
+  @ApiBody({
+    type: BookmarkProductDto,
+  })
+  @ApiResponse({
+    status: HttpStatus.CREATED,
+    description: 'Product added to basket successfully.',
+  })
+  @ApiResponse({
+    status: HttpStatus.NOT_FOUND,
+    description: 'Product or user not found.',
+  })
   async addItemToBasket(
     @Body() bookmarkProductDto: BookmarkProductDto,
     @Res() res: Response,
   ) {
-    const newBasket = await this.productsService.addItemToBasket(
-      bookmarkProductDto.user_id,
-      bookmarkProductDto.product_id,
+    const { user_id, product_id } = bookmarkProductDto;
+
+    const result = await this.productsService.addItemToBasket(
+      user_id,
+      product_id,
     );
+
     return res.status(HttpStatus.CREATED).json({
-      statusCode: HttpStatus.CREATED,
-      data: newBasket,
-      message: 'Items added to basket successfully',
+      message: 'Product added to basket successfully',
+      data: result,
     });
   }
 }

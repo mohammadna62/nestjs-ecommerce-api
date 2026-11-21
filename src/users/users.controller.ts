@@ -1,3 +1,4 @@
+
 import {
   Controller,
   Get,
@@ -10,39 +11,118 @@ import {
   HttpStatus,
   Query,
   UseGuards,
+  DefaultValuePipe,
+  ParseIntPipe,
 } from '@nestjs/common';
+
 import { UsersService } from './users.service.js';
 import { CreateUserDto } from './dto/create-user.dto.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
+
 import type { Response } from 'express';
+
 import UserRoleEnum from './enums/userRoleEnum.js';
-import { ApiExcludeController, ApiOperation, ApiTags } from '@nestjs/swagger';
+
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiBody,
+  ApiParam,
+  ApiQuery,
+} from '@nestjs/swagger';
+
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 
 @ApiTags('Users Management')
 @Controller('users')
 export class UsersController {
-  constructor(private readonly usersService: UsersService) {}
+  constructor(
+    private readonly usersService: UsersService,
+  ) {}
 
-  @ApiOperation({ summary: 'Create new user' })
+  // Create a new user
   @Post()
-  async create(@Body() createUserDto: CreateUserDto, @Res() res: Response) {
-    const newUser = await this.usersService.create(createUserDto);
+  @ApiOperation({
+    summary: 'Create a new user',
+    description: 'Registers a new user account.',
+  })
+  @ApiBody({
+    type: CreateUserDto,
+  })
+  @ApiResponse({
+    status: HttpStatus.CREATED,
+    description: 'New user created successfully.',
+  })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'Invalid user information.',
+  })
+  async create(
+    @Body() createUserDto: CreateUserDto,
+    @Res() res: Response,
+  ) {
+    const newUser = await this.usersService.create(
+      createUserDto,
+    );
+
     return res.status(HttpStatus.CREATED).json({
       statusCode: HttpStatus.CREATED,
       data: newUser,
-      message: 'New User created successfully',
+      message: 'New user created successfully',
     });
   }
 
+  // Get all users with optional role filter and pagination
   @Get()
+  @ApiOperation({
+    summary: 'Get all users',
+    description: 'Returns a paginated list of users with an optional role filter.',
+  })
+  @ApiQuery({
+    name: 'role',
+    required: false,
+    enum: UserRoleEnum,
+    description: 'Filter users by role',
+  })
+  @ApiQuery({
+    name: 'limit',
+    required: false,
+    type: Number,
+    example: 10,
+    description: 'Number of users per page',
+  })
+  @ApiQuery({
+    name: 'page',
+    required: false,
+    type: Number,
+    example: 1,
+    description: 'Page number',
+  })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Users retrieved successfully.',
+  })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'Invalid query parameters.',
+  })
   async findAll(
     @Query('role') role: UserRoleEnum,
-    @Query('limit') limit: number = 10,
-    @Query('page') page: number = 1,
+
+    @Query('limit', new DefaultValuePipe(10), ParseIntPipe)
+    limit: number,
+
+    @Query('page', new DefaultValuePipe(1), ParseIntPipe)
+    page: number,
+
     @Res() res: Response,
   ) {
-    const users = await this.usersService.findAll(role, limit, page);
+    const users = await this.usersService.findAll(
+      role,
+      limit,
+      page,
+    );
 
     return res.status(HttpStatus.OK).json({
       statusCode: HttpStatus.OK,
@@ -50,10 +130,38 @@ export class UsersController {
       message: 'User data retrieved successfully',
     });
   }
+
+  // Get a user by ID
   @UseGuards(JwtAuthGuard)
   @Get(':id')
-  async findOne(@Param('id') id: string, @Res() res: Response) {
-    const user = await this.usersService.findOne(+id);
+  @ApiOperation({
+    summary: 'Get a user by ID',
+    description: 'Returns details of a specific user.',
+  })
+  @ApiParam({
+    name: 'id',
+    type: Number,
+    example: 1,
+    description: 'User ID',
+  })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'User retrieved successfully.',
+  })
+  @ApiResponse({
+    status: HttpStatus.UNAUTHORIZED,
+    description: 'Authentication required.',
+  })
+  @ApiResponse({
+    status: HttpStatus.NOT_FOUND,
+    description: 'User not found.',
+  })
+  async findOne(
+    @Param('id', ParseIntPipe) id: number,
+    @Res() res: Response,
+  ) {
+    const user = await this.usersService.findOne(id);
+
     return res.status(HttpStatus.OK).json({
       statusCode: HttpStatus.OK,
       data: user,
@@ -61,13 +169,43 @@ export class UsersController {
     });
   }
 
+  // Update a user
+  @UseGuards(JwtAuthGuard)
   @Patch(':id')
+  @ApiOperation({
+    summary: 'Update a user',
+    description: 'Updates user information.',
+  })
+  @ApiParam({
+    name: 'id',
+    type: Number,
+    example: 1,
+    description: 'User ID',
+  })
+  @ApiBody({
+    type: UpdateUserDto,
+  })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'User updated successfully.',
+  })
+  @ApiResponse({
+    status: HttpStatus.UNAUTHORIZED,
+    description: 'Authentication required.',
+  })
+  @ApiResponse({
+    status: HttpStatus.NOT_FOUND,
+    description: 'User not found.',
+  })
   async update(
-    @Param('id') id: string,
+    @Param('id', ParseIntPipe) id: number,
     @Body() updateUserDto: UpdateUserDto,
     @Res() res: Response,
   ) {
-    const user = await this.usersService.update(+id, updateUserDto);
+    const user = await this.usersService.update(
+      id,
+      updateUserDto,
+    );
 
     return res.status(HttpStatus.OK).json({
       statusCode: HttpStatus.OK,
@@ -76,14 +214,41 @@ export class UsersController {
     });
   }
 
+  // Delete a user
+  @UseGuards(JwtAuthGuard)
   @Delete(':id')
-  async remove(@Param('id') id: string, @Res() res: Response) {
-    await this.usersService.remove(+id);
+  @ApiOperation({
+    summary: 'Delete a user',
+    description: 'Deletes a user account.',
+  })
+  @ApiParam({
+    name: 'id',
+    type: Number,
+    example: 1,
+    description: 'User ID',
+  })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'User deleted successfully.',
+  })
+  @ApiResponse({
+    status: HttpStatus.UNAUTHORIZED,
+    description: 'Authentication required.',
+  })
+  @ApiResponse({
+    status: HttpStatus.NOT_FOUND,
+    description: 'User not found.',
+  })
+  async remove(
+    @Param('id', ParseIntPipe) id: number,
+    @Res() res: Response,
+  ) {
+    await this.usersService.remove(id);
 
     return res.status(HttpStatus.OK).json({
       statusCode: HttpStatus.OK,
       data: null,
-      message: 'User deleted Successfully',
+      message: 'User deleted successfully',
     });
   }
 }
