@@ -1,4 +1,3 @@
-
 import {
   Controller,
   Get,
@@ -22,8 +21,10 @@ import {
   ApiParam,
   ApiQuery,
   ApiBody,
+  ApiBearerAuth,
 } from '@nestjs/swagger';
 
+@ApiBearerAuth()
 @ApiTags('Categories Management')
 @Controller('categories')
 export class CategoriesController {
@@ -83,9 +84,9 @@ export class CategoriesController {
   })
   async findAll(
     @Query('limit', new DefaultValuePipe(10), ParseIntPipe)
-limit: number,
+    limit: number,
     @Query('page', new DefaultValuePipe(1), ParseIntPipe)
-page: number,
+    page: number,
     @Res() res: Response,
   ) {
     const categories = await this.categoriesService.findAll(limit, page);

@@ -1,4 +1,3 @@
-
 import {
   Controller,
   Get,
@@ -20,8 +19,10 @@ import {
   ApiResponse,
   ApiParam,
   ApiBody,
+  ApiBearerAuth,
 } from '@nestjs/swagger';
 
+@ApiBearerAuth()
 @ApiTags('Address Management')
 @Controller('address')
 export class AddressController {

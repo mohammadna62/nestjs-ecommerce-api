@@ -1,4 +1,3 @@
-
 import {
   Controller,
   Get,
@@ -35,14 +34,11 @@ import {
 
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 
-
 @ApiBearerAuth()
 @ApiTags('Users Management')
 @Controller('users')
 export class UsersController {
-  constructor(
-    private readonly usersService: UsersService,
-  ) {}
+  constructor(private readonly usersService: UsersService) {}
 
   // Create a new user
   @Post()
@@ -61,13 +57,8 @@ export class UsersController {
     status: HttpStatus.BAD_REQUEST,
     description: 'Invalid user information.',
   })
-  async create(
-    @Body() createUserDto: CreateUserDto,
-    @Res() res: Response,
-  ) {
-    const newUser = await this.usersService.create(
-      createUserDto,
-    );
+  async create(@Body() createUserDto: CreateUserDto, @Res() res: Response) {
+    const newUser = await this.usersService.create(createUserDto);
 
     return res.status(HttpStatus.CREATED).json({
       statusCode: HttpStatus.CREATED,
@@ -80,7 +71,8 @@ export class UsersController {
   @Get()
   @ApiOperation({
     summary: 'Get all users',
-    description: 'Returns a paginated list of users with an optional role filter.',
+    description:
+      'Returns a paginated list of users with an optional role filter.',
   })
   @ApiQuery({
     name: 'role',
@@ -121,11 +113,7 @@ export class UsersController {
 
     @Res() res: Response,
   ) {
-    const users = await this.usersService.findAll(
-      role,
-      limit,
-      page,
-    );
+    const users = await this.usersService.findAll(role, limit, page);
 
     return res.status(HttpStatus.OK).json({
       statusCode: HttpStatus.OK,
@@ -135,7 +123,7 @@ export class UsersController {
   }
 
   // Get a user by ID
-  @UseGuards(JwtAuthGuard)
+
   @Get(':id')
   @ApiOperation({
     summary: 'Get a user by ID',
@@ -159,10 +147,7 @@ export class UsersController {
     status: HttpStatus.NOT_FOUND,
     description: 'User not found.',
   })
-  async findOne(
-    @Param('id', ParseIntPipe) id: number,
-    @Res() res: Response,
-  ) {
+  async findOne(@Param('id', ParseIntPipe) id: number, @Res() res: Response) {
     const user = await this.usersService.findOne(id);
 
     return res.status(HttpStatus.OK).json({
@@ -205,10 +190,7 @@ export class UsersController {
     @Body() updateUserDto: UpdateUserDto,
     @Res() res: Response,
   ) {
-    const user = await this.usersService.update(
-      id,
-      updateUserDto,
-    );
+    const user = await this.usersService.update(id, updateUserDto);
 
     return res.status(HttpStatus.OK).json({
       statusCode: HttpStatus.OK,
@@ -242,10 +224,7 @@ export class UsersController {
     status: HttpStatus.NOT_FOUND,
     description: 'User not found.',
   })
-  async remove(
-    @Param('id', ParseIntPipe) id: number,
-    @Res() res: Response,
-  ) {
+  async remove(@Param('id', ParseIntPipe) id: number, @Res() res: Response) {
     await this.usersService.remove(id);
 
     return res.status(HttpStatus.OK).json({

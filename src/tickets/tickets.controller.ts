@@ -24,8 +24,11 @@ import {
   ApiBody,
   ApiParam,
   ApiQuery,
+  ApiBearerAuth,
 } from '@nestjs/swagger';
 
+
+@ApiBearerAuth()
 @ApiTags('Tickets Management')
 @Controller('tickets')
 export class TicketsController {

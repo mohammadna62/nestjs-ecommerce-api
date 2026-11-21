@@ -28,8 +28,11 @@ import {
   ApiParam,
   ApiQuery,
   ApiBody,
+  ApiBearerAuth,
 } from '@nestjs/swagger';
 
+
+@ApiBearerAuth()
 @ApiTags('Product Management')
 @Controller('products')
 export class ProductsController {

@@ -1,15 +1,9 @@
-
 import { Body, Controller, HttpStatus, Post, Res } from '@nestjs/common';
 import { AuthService } from './auth.service.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 import type { Response } from 'express';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiBody,
-  ApiResponse,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiBody, ApiResponse } from '@nestjs/swagger';
 
 @ApiTags('Authentication Management')
 @Controller('auth')
@@ -19,7 +13,8 @@ export class AuthController {
   @Post('register')
   @ApiOperation({
     summary: 'Register a new user',
-    description: 'Creates a new user account using mobile number, password, and display name.',
+    description:
+      'Creates a new user account using mobile number, password, and display name.',
   })
   @ApiBody({
     type: RegisterDto,
@@ -32,10 +27,7 @@ export class AuthController {
     status: 400,
     description: 'Invalid input data or mobile number already exists',
   })
-  async register(
-    @Body() registerDto: RegisterDto,
-    @Res() res: Response,
-  ) {
+  async register(@Body() registerDto: RegisterDto, @Res() res: Response) {
     const register = await this.authService.register(
       registerDto.mobile,
       registerDto.password,
@@ -52,7 +44,8 @@ export class AuthController {
   @Post('login')
   @ApiOperation({
     summary: 'Authenticate a user',
-    description: 'Authenticates a user using mobile number and password and returns a JWT access token.',
+    description:
+      'Authenticates a user using mobile number and password and returns a JWT access token.',
   })
   @ApiBody({
     type: LoginDto,
@@ -65,10 +58,7 @@ export class AuthController {
     status: 401,
     description: 'Invalid mobile number or password',
   })
-  async login(
-    @Body() loginDto: LoginDto,
-    @Res() res: Response,
-  ) {
+  async login(@Body() loginDto: LoginDto, @Res() res: Response) {
     const login = await this.authService.login(
       loginDto.mobile,
       loginDto.password,

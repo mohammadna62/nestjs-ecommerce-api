@@ -1,4 +1,3 @@
-
 import {
   Controller,
   Get,
@@ -29,8 +28,10 @@ import {
   ApiParam,
   ApiQuery,
   ApiBody,
+  ApiBearerAuth,
 } from '@nestjs/swagger';
 
+@ApiBearerAuth()
 @ApiTags('Order Management')
 @Controller('orders')
 export class OrdersController {
@@ -39,7 +40,8 @@ export class OrdersController {
   @Post()
   @ApiOperation({
     summary: 'Create a new order',
-    description: 'Creates a new order with the specified products and delivery address.',
+    description:
+      'Creates a new order with the specified products and delivery address.',
   })
   @ApiBody({
     type: CreateOrderDto,
@@ -52,10 +54,7 @@ export class OrdersController {
     status: 400,
     description: 'Invalid order data',
   })
-  async create(
-    @Body() createOrderDto: CreateOrderDto,
-    @Res() res: Response,
-  ) {
+  async create(@Body() createOrderDto: CreateOrderDto, @Res() res: Response) {
     const order = await this.ordersService.create(createOrderDto);
 
     return res.status(HttpStatus.CREATED).json({
@@ -131,10 +130,7 @@ export class OrdersController {
     status: 404,
     description: 'Order not found',
   })
-  async findOne(
-    @Param('id', ParseIntPipe) id: number,
-    @Res() res: Response,
-  ) {
+  async findOne(@Param('id', ParseIntPipe) id: number, @Res() res: Response) {
     const order = await this.ordersService.findOne(id);
 
     return res.status(HttpStatus.OK).json({
@@ -200,16 +196,15 @@ export class OrdersController {
     status: 404,
     description: 'Order not found',
   })
-  async remove(
-    @Param('id', ParseIntPipe) id: number,
-  ) {
+  async remove(@Param('id', ParseIntPipe) id: number) {
     return this.ordersService.remove(id);
   }
 
   @Post('start-payment')
   @ApiOperation({
     summary: 'Initiate order payment',
-    description: 'Creates a payment request for the specified order and returns the payment gateway URL.',
+    description:
+      'Creates a payment request for the specified order and returns the payment gateway URL.',
   })
   @ApiBody({
     type: PaymentOrderDto,
@@ -243,7 +238,8 @@ export class OrdersController {
   @Post('verify-payment')
   @ApiOperation({
     summary: 'Verify order payment',
-    description: 'Verifies the payment transaction associated with the specified order.',
+    description:
+      'Verifies the payment transaction associated with the specified order.',
   })
   @ApiBody({
     type: VerifyPaymentDto,
