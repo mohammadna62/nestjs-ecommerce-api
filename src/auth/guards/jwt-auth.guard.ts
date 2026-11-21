@@ -15,7 +15,7 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
     status?: any,
   ) {
     if (err || !user) {
-      throw err || new UnauthorizedException("Token is invalid");
+      throw err || new UnauthorizedException('Token is invalid');
     }
 
     return user;

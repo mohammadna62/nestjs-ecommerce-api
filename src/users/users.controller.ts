@@ -30,10 +30,13 @@ import {
   ApiBody,
   ApiParam,
   ApiQuery,
+  ApiBearerAuth,
 } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 
+
+@ApiBearerAuth()
 @ApiTags('Users Management')
 @Controller('users')
 export class UsersController {
