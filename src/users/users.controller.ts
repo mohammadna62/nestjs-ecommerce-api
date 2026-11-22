@@ -32,9 +32,9 @@ import {
   ApiBearerAuth,
 } from '@nestjs/swagger';
 import { Roles } from '../auth/decorators/roles.decorator.js';
-import { RolesGuard } from '../auth/guards/roles.guard.js';
 
-@UseGuards(RolesGuard)
+
+
 @Roles(Role.admin, Role.Moderator)
 @ApiBearerAuth()
 @ApiTags('Users Management')

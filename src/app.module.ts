@@ -19,6 +19,7 @@ import { IpTrackerMiddleware } from './ip-tracker/ip-tracker.middleware.js';
 import { BodyLoggerMiddleware } from './middlewares/body-logger/body-logger.middleware.js';
 import { APP_GUARD } from '@nestjs/core';
 import { JwtAuthGuard } from './auth/guards/jwt-auth.guard.js';
+import { RolesGuard } from './auth/guards/roles.guard.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -51,13 +52,22 @@ const __dirname = dirname(__filename);
     IpTrackerModule,
   ],
   controllers: [AppController],
-  providers: [AppService,{
-    provide  :APP_GUARD,
-    useClass:JwtAuthGuard
-  }],
+  providers: [
+    AppService,
+    {
+      provide: APP_GUARD,
+      useClass: JwtAuthGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: RolesGuard,
+    },
+  ],
 })
 export class AppModule {
   configure(consumer: MiddlewareConsumer) {
-    consumer.apply(LoggerMiddleware, IpTrackerMiddleware,BodyLoggerMiddleware).forRoutes('*');
+    consumer
+      .apply(LoggerMiddleware, IpTrackerMiddleware, BodyLoggerMiddleware)
+      .forRoutes('*');
   }
 }
