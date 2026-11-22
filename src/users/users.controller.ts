@@ -34,7 +34,11 @@ import {
 
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
+import { RolesGuard } from '../auth/guards/roles.guard.js';
 
+
+
+@UseGuards(RolesGuard)
 @ApiBearerAuth()
 @ApiTags('Users Management')
 @Controller('users')
@@ -160,7 +164,7 @@ export class UsersController {
   }
 
   // Update a user
-  @UseGuards(JwtAuthGuard)
+
   @Patch(':id')
   @ApiOperation({
     summary: 'Update a user',
@@ -202,7 +206,7 @@ export class UsersController {
   }
 
   // Delete a user
-  @UseGuards(JwtAuthGuard)
+
   @Delete(':id')
   @ApiOperation({
     summary: 'Delete a user',
