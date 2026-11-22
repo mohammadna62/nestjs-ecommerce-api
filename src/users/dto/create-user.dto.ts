@@ -1,4 +1,3 @@
-
 import {
   IsEnum,
   IsNotEmpty,
@@ -10,12 +9,9 @@ import {
 } from 'class-validator';
 
 import { Transform } from 'class-transformer';
-import {
-  ApiProperty,
-  ApiPropertyOptional,
-} from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import UserRoleEnum from '../enums/userRoleEnum.js';
+import Role from '../enums/Role.js';
 
 export class CreateUserDto {
   @ApiProperty({
@@ -28,9 +24,7 @@ export class CreateUserDto {
   @Matches(/^\d{11}$/, {
     message: 'Mobile must be exactly 11 digits',
   })
-  @Transform(({ value }) =>
-    typeof value === 'string' ? value.trim() : value,
-  )
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   mobile: string;
 
   @ApiProperty({
@@ -60,13 +54,13 @@ export class CreateUserDto {
   password: string;
 
   @ApiPropertyOptional({
-    enum: UserRoleEnum,
+    enum: Role,
     description: 'User role',
     example: 'user',
   })
   @IsOptional()
-  @IsEnum(UserRoleEnum, {
+  @IsEnum(Role, {
     message: 'Role must be a valid user role',
   })
-  role?: UserRoleEnum;
+  role?: Role;
 }

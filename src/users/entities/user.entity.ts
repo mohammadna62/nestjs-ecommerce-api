@@ -9,7 +9,7 @@ import {
   JoinTable,
 } from 'typeorm';
 import type { Relation } from 'typeorm';
-import UserRoleEnum from '../enums/userRoleEnum.js';
+import Role from '../enums/Role.js';
 import { Address } from '../../address/entities/address.entity.js';
 import { Ticket } from '../../tickets/entities/ticket.entity.js';
 import { BookmarkProduct } from '../../products/entities/product-bookmark.entity.js';
@@ -32,10 +32,10 @@ export class User {
 
   @Column({
     type: 'enum',
-    enum: UserRoleEnum,
-    default: UserRoleEnum.NormalUser,
+    enum: Role,
+    default: Role.NormalUser,
   })
-  role: UserRoleEnum;
+  role: Role;
 
   @OneToMany(() => Address, (address) => address.user)
   addresses: Relation<Address[]>;
@@ -43,7 +43,6 @@ export class User {
   tickets: Relation<Ticket[]>;
   @OneToMany(() => BookmarkProduct, (bookmark) => bookmark.user)
   bookmarks: Relation<BookmarkProduct[]>;
-  
 
   @ManyToMany(() => Product, (product) => product.baskets)
   @JoinTable({

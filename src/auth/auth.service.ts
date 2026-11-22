@@ -6,7 +6,7 @@ import {
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { UsersService } from '../users/users.service.js';
-import UserRoleEnum from '../users/enums/userRoleEnum.js';
+import Role from '../users/enums/Role.js';
 
 @Injectable()
 export class AuthService {
@@ -15,14 +15,14 @@ export class AuthService {
     private readonly jwtService: JwtService,
   ) {}
 
- async register(mobile: string, password: string, display_name: string) {
-  return this.usersService.create({
-    mobile,
-    password,
-    display_name,
-    role: UserRoleEnum.NormalUser,
-  });
-}
+  async register(mobile: string, password: string, display_name: string) {
+    return this.usersService.create({
+      mobile,
+      password,
+      display_name,
+      role: Role.NormalUser,
+    });
+  }
 
   async login(mobile: string, password: string) {
     const user = await this.usersService.findOneByMobile(mobile);
@@ -36,6 +36,7 @@ export class AuthService {
       mobile: user.mobile,
       sub: user.id,
       display_name: user.display_name,
+      role: user.role,
     };
     const token = this.jwtService.sign(payload);
 

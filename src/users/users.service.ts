@@ -8,7 +8,7 @@ import { UpdateUserDto } from './dto/update-user.dto.js';
 import { User } from './entities/user.entity.js';
 import { Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
-import UserRoleEnum from './enums/userRoleEnum.js';
+import Role from './enums/Role.js';
 import { HttpException } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 
@@ -45,7 +45,7 @@ export class UsersService {
     }
   }
 
-  async findAll(role: UserRoleEnum, limit: number = 10, page: number = 1) {
+  async findAll(role: Role, limit: number = 10, page: number = 1) {
     try {
       const query = this.UserRepository.createQueryBuilder('users');
 

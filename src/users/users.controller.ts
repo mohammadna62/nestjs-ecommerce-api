@@ -20,7 +20,7 @@ import { UpdateUserDto } from './dto/update-user.dto.js';
 
 import type { Response } from 'express';
 
-import UserRoleEnum from './enums/userRoleEnum.js';
+import Role from './enums/Role.js';
 
 import {
   ApiTags,
@@ -33,6 +33,7 @@ import {
 } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
+import { Roles } from '../auth/decorators/roles.decorator.js';
 
 @ApiBearerAuth()
 @ApiTags('Users Management')
@@ -41,6 +42,7 @@ export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   // Create a new user
+  @Roles(Role.admin, Role.Moderator)
   @Post()
   @ApiOperation({
     summary: 'Create a new user',
@@ -77,7 +79,7 @@ export class UsersController {
   @ApiQuery({
     name: 'role',
     required: false,
-    enum: UserRoleEnum,
+    enum: Role,
     description: 'Filter users by role',
   })
   @ApiQuery({
@@ -103,7 +105,7 @@ export class UsersController {
     description: 'Invalid query parameters.',
   })
   async findAll(
-    @Query('role') role: UserRoleEnum,
+    @Query('role') role: Role,
 
     @Query('limit', new DefaultValuePipe(10), ParseIntPipe)
     limit: number,

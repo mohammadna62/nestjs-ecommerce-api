@@ -1,13 +1,7 @@
-
-import {
-  IsEnum,
-  IsNotEmpty,
-  IsOptional,
-  IsString,
-} from 'class-validator';
+import { IsEnum, IsNotEmpty, IsOptional, IsString } from 'class-validator';
 
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import UserRoleEnum from '../enums/userRoleEnum.js';
+import Role from '../enums/Role.js';
 
 export class UpdateUserDto {
   @ApiPropertyOptional({
@@ -21,13 +15,13 @@ export class UpdateUserDto {
   display_name?: string;
 
   @ApiPropertyOptional({
-    enum: UserRoleEnum,
+    enum: Role,
     description: 'Updated user role',
     example: 'user',
   })
   @IsOptional()
-  @IsEnum(UserRoleEnum, {
+  @IsEnum(Role, {
     message: 'Role must be a valid user role',
   })
-  role?: UserRoleEnum;
+  role?: Role;
 }
