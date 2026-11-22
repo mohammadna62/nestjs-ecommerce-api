@@ -31,14 +31,11 @@ import {
   ApiQuery,
   ApiBearerAuth,
 } from '@nestjs/swagger';
-
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
 import { RolesGuard } from '../auth/guards/roles.guard.js';
 
-
-
 @UseGuards(RolesGuard)
+@Roles(Role.admin, Role.Moderator)
 @ApiBearerAuth()
 @ApiTags('Users Management')
 @Controller('users')
@@ -46,7 +43,7 @@ export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   // Create a new user
-  @Roles(Role.admin, Role.Moderator)
+
   @Post()
   @ApiOperation({
     summary: 'Create a new user',
