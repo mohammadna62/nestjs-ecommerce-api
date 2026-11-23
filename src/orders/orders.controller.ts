@@ -30,6 +30,8 @@ import {
   ApiBody,
   ApiBearerAuth,
 } from '@nestjs/swagger';
+import { Roles } from '../auth/decorators/roles.decorator.js';
+import Role from '../users/enums/Role.js';
 
 @ApiBearerAuth()
 @ApiTags('Order Management')
@@ -65,6 +67,7 @@ export class OrdersController {
   }
 
   @Get()
+  @Roles(Role.admin, Role.Moderator)
   @ApiOperation({
     summary: 'Retrieve all orders',
     description: 'Returns a paginated list of orders.',

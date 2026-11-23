@@ -30,6 +30,8 @@ import {
   ApiBody,
   ApiBearerAuth,
 } from '@nestjs/swagger';
+import { Roles } from '../auth/decorators/roles.decorator.js';
+import Role from '../users/enums/Role.js';
 
 
 @ApiBearerAuth()
@@ -42,6 +44,7 @@ export class ProductsController {
 
   // Create a new product
   @Post()
+  @Roles(Role.admin, Role.Moderator)
   @ApiOperation({
     summary: 'Create a new product',
     description: 'Creates a new product in the store.',
@@ -153,6 +156,7 @@ export class ProductsController {
 
   // Update a product
   @Patch(':id')
+  @Roles(Role.admin, Role.Moderator)
   @ApiOperation({
     summary: 'Update a product',
     description: 'Updates the information of an existing product.',
@@ -196,6 +200,7 @@ export class ProductsController {
 
   // Remove a product from the shopping basket
   @Delete('remove-basket')
+  @Roles(Role.admin, Role.Moderator)
   @ApiOperation({
     summary: 'Remove a product from the shopping basket',
     description:
@@ -230,6 +235,7 @@ export class ProductsController {
 
   // Delete a product
   @Delete(':id')
+  @Roles(Role.admin, Role.Moderator)
   @ApiOperation({
     summary: 'Delete a product',
     description: 'Deletes a product from the store.',

@@ -23,14 +23,19 @@ import {
   ApiBody,
   ApiBearerAuth,
 } from '@nestjs/swagger';
+import { Roles } from '../auth/decorators/roles.decorator.js';
+import Role from '../users/enums/Role.js';
+
+
 
 @ApiBearerAuth()
 @ApiTags('Categories Management')
 @Controller('categories')
 export class CategoriesController {
   constructor(private readonly categoriesService: CategoriesService) {}
-
+  
   @Post()
+  @Roles(Role.admin, Role.Moderator)
   @ApiOperation({
     summary: 'Create a new category',
     description: 'Creates a new product category.',
@@ -58,7 +63,7 @@ export class CategoriesController {
       message: 'Category created successfully',
     });
   }
-
+   
   @Get()
   @ApiOperation({
     summary: 'Retrieve all categories',
@@ -128,6 +133,7 @@ export class CategoriesController {
   }
 
   @Delete(':id')
+  @Roles(Role.admin, Role.Moderator)
   @ApiOperation({
     summary: 'Delete a category',
     description: 'Deletes a product category by its ID.',
