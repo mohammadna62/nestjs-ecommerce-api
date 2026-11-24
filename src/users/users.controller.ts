@@ -45,6 +45,7 @@ export class UsersController {
   // Create a new user
 
   @Post()
+  //@Permission('users.create')
   @ApiOperation({
     summary: 'Create a new user',
     description: 'Registers a new user account.',
