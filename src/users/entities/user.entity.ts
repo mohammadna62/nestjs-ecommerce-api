@@ -9,12 +9,14 @@ import {
   JoinTable,
 } from 'typeorm';
 import type { Relation } from 'typeorm';
-import Role from '../enums/Role.js';
 import { Address } from '../../address/entities/address.entity.js';
 import { Ticket } from '../../tickets/entities/ticket.entity.js';
 import { BookmarkProduct } from '../../products/entities/product-bookmark.entity.js';
 import { Product } from '../../products/entities/product.entity.js';
 import { Order } from '../../orders/entities/order.entity.js';
+import { Role } from './../../auth/entities/role.entity.js';
+import RoleEnum  from './../enums/Role.js'
+import { Permission } from '../../auth/entities/permission.entity.js';
 
 @Entity({ name: 'users' })
 export class User {
@@ -32,10 +34,10 @@ export class User {
 
   @Column({
     type: 'enum',
-    enum: Role,
-    default: Role.NormalUser,
+    enum: RoleEnum,
+    default: RoleEnum.NormalUser,
   })
-  role: Role;
+  role: RoleEnum;
 
   @OneToMany(() => Address, (address) => address.user)
   addresses: Relation<Address[]>;
@@ -59,4 +61,12 @@ export class User {
   created_at: Date;
   @UpdateDateColumn()
   updated_at: Date;
+
+  @ManyToMany(() => Role, { eager: true })
+  @JoinTable({name:'user_roles'})
+  roles: Relation<Role[]>;
+
+  @ManyToMany(()=>Permission , {eager:true})
+  @JoinTable({name:'user_permissions'})
+  permissions:Relation<Permission[]>
 }
