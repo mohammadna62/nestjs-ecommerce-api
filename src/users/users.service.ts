@@ -60,6 +60,26 @@ export class UsersService {
     }
   }
 
+  async findOneUserByPermission(userId: number): Promise<User> {
+    try {
+        const user = await this.UserRepository.findOne({
+      where: { id: userId },
+      relations: {
+        roles: {
+          permission: true,
+        },
+        permissions: true,
+      },
+    });
+      if (!user) {
+        throw new BadRequestException('User not found');
+      }
+
+      return user;
+    } catch (error) {
+      throw new BadRequestException('Error retrieving user');
+    }
+  }
   async findOne(id: number): Promise<User> {
     try {
       const user = await this.UserRepository.findOneBy({ id });

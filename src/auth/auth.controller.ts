@@ -1,4 +1,4 @@
-import { Body, Controller, HttpStatus, Post, Res } from '@nestjs/common';
+import { Body, Controller, Get, HttpStatus, Param, Post, Res } from '@nestjs/common';
 import { AuthService } from './auth.service.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
@@ -69,6 +69,17 @@ export class AuthController {
     return res.status(HttpStatus.OK).json({
       statusCode: HttpStatus.OK,
       data: login,
+      message: 'User login successfully',
+    });
+  }
+
+  @Get('getUserPermission/:user_id')
+  async getUserPermission(@Param('user_id') userId:number, @Res() res: Response) {
+    const permission = await this.authService.getUserPermission(userId)
+
+    return res.status(HttpStatus.OK).json({
+      statusCode: HttpStatus.OK,
+      data: permission,
       message: 'User login successfully',
     });
   }

@@ -10,7 +10,7 @@ export class Role {
   name: string;// admin , support , warehouse , accounting 
 
 
-  @ManyToMany(()=>Permission, {eager:true})
+  @ManyToMany(()=>Permission, {eager:true}) 
   @JoinTable({name:'role_permissions'})
   permission:  Relation<Permission[]>
 }

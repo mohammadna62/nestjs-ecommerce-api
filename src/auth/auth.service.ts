@@ -44,4 +44,9 @@ export class AuthService {
       accessToken: token,
     };
   }
+  async getUserPermission(userId:number){
+    const user = await this.usersService.findOneUserByPermission(userId)
+    console.log(user);
+    
+  }
 }
