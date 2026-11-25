@@ -9,7 +9,6 @@ import {
   Res,
   HttpStatus,
   Query,
-  UseGuards,
   DefaultValuePipe,
   ParseIntPipe,
 } from '@nestjs/common';
@@ -32,7 +31,7 @@ import {
   ApiBearerAuth,
 } from '@nestjs/swagger';
 import { Roles } from '../auth/decorators/roles.decorator.js';
-
+import { Permissions } from '../auth/decorators/permissions.decorator.js';
 
 
 @Roles(Role.admin, Role.Moderator)
@@ -73,6 +72,7 @@ export class UsersController {
 
   // Get all users with optional role filter and pagination
   @Get()
+  @Permissions('read.user')
   @ApiOperation({
     summary: 'Get all users',
     description:
@@ -129,6 +129,7 @@ export class UsersController {
   // Get a user by ID
 
   @Get(':id')
+  @Permissions('read.user')
   @ApiOperation({
     summary: 'Get a user by ID',
     description: 'Returns details of a specific user.',

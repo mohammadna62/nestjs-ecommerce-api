@@ -6,6 +6,8 @@ import { JwtModule } from '@nestjs/jwt';
 import { JwtStrategy } from './strategies/jwt.strategy.js';
 import { PassportModule } from '@nestjs/passport';
 import { AuthController } from './auth.controller.js';
+import { APP_GUARD } from '@nestjs/core';
+import { PermissionsGuard } from './guards/permissions.guard.js';
 
 @Module({
   imports: [
@@ -14,7 +16,7 @@ import { AuthController } from './auth.controller.js';
     JwtModule.registerAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
-      useFactory: async(configService: ConfigService) => ({
+      useFactory: async (configService: ConfigService) => ({
         secret: configService.getOrThrow<string>('JWT_SECRET_KEY'),
         signOptions: {
           expiresIn: configService.get('JWT_EXPIRATION'),
@@ -22,7 +24,15 @@ import { AuthController } from './auth.controller.js';
       }),
     }),
   ],
-  providers: [AuthService,JwtStrategy],
-  controllers:[AuthController]
+  providers: [
+    AuthService,
+    JwtStrategy,
+    {
+      provide: APP_GUARD,
+      useClass: PermissionsGuard,
+    },
+  ],
+  controllers: [AuthController],
+  exports: [AuthService],
 })
 export class AuthModule {}

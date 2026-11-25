@@ -6,9 +6,7 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { AuthService } from '../auth.service.js';
-import { Permission } from '../entities/permission.entity.js';
 import { PERMISSIONS_KEY } from '../decorators/permissions.decorator.js';
-import { permission } from 'process';
 
 @Injectable()
 export class PermissionsGuard implements CanActivate {
@@ -26,7 +24,7 @@ export class PermissionsGuard implements CanActivate {
 
     // Get User Data
     const { user } = context.switchToHttp().getRequest();
-    const userId = user.id;
+    const userId = user.userId;
 
     // Get User Permission
     const userPermission = await this.authService.getUserPermission(userId);
