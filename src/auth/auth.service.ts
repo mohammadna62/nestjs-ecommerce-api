@@ -44,9 +44,23 @@ export class AuthService {
       accessToken: token,
     };
   }
-  async getUserPermission(userId:number){
-    const user = await this.usersService.findOneUserByPermission(userId)
-    console.log(user);
-    
+  async getUserPermission(userId: number) {
+    const user = await this.usersService.findOneUserByPermission(userId);
+
+    // Create a Set type constant
+    const permissions = new Set<string>();
+    // Add all permission and role permission to Set constant (permissions)
+    user?.roles.forEach((role) => {
+      role.permission?.forEach((per) => {
+        permissions.add(per.name);
+      });
+    });
+
+    user.permissions?.forEach((per) => {
+      permissions.add(per.name);
+    });
+
+    // Convert Set to Array and return
+    return Array.from(permissions);
   }
 }

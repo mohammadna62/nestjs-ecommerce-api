@@ -75,12 +75,12 @@ export class AuthController {
 
   @Get('getUserPermission/:user_id')
   async getUserPermission(@Param('user_id') userId:number, @Res() res: Response) {
-    const permission = await this.authService.getUserPermission(userId)
+    const permissions = await this.authService.getUserPermission(userId)
 
     return res.status(HttpStatus.OK).json({
       statusCode: HttpStatus.OK,
-      data: permission,
-      message: 'User login successfully',
+      data: permissions,
+      message: 'Permission list retrieved successfully',
     });
   }
 }
