@@ -44,7 +44,7 @@ export class AuthService {
       accessToken: token,
     };
   }
-  async getUserPermission(userId: number) {
+  async getUserPermission(userId: number):Promise<string[]> {
     const user = await this.usersService.findOneUserByPermission(userId);
 
     // Create a Set type constant
