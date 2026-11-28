@@ -77,8 +77,8 @@ export class AuthService {
   }
   async addRoleToUser(userId: number, roleId: number) {
     const user = await this.usersService.findOneUserByPermission(userId);
-    const role = await this.roleRepository.findOne({ 
-      where: { id: roleId }, 
+    const role = await this.roleRepository.findOne({
+      where: { id: roleId },
     });
 
     if (!role) {
@@ -88,6 +88,21 @@ export class AuthService {
     if (!user.roles.find((ro) => ro.id === role.id)) {
       return await this.usersService.addRole(userId, role);
     }
-     throw new BadRequestException("Tis role already exist for user");
+    throw new BadRequestException('This role already exist for user');
+  }
+  async removeRoleFromUser(userId: number, roleId: number) {
+    const user = await this.usersService.findOneUserByPermission(userId);
+    const role = await this.roleRepository.findOne({
+      where: { id: roleId },
+    });
+
+    if (!role) {
+      throw new NotFoundException('Role not found');
+    }
+
+    if (user.roles.find((ro) => ro.id === role.id)) {
+      return await this.usersService.removeRole(userId, roleId);
+    }
+    throw new BadRequestException('This role not exist for user');
   }
 }

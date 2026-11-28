@@ -178,8 +178,11 @@ export class UsersService {
       throw new BadRequestException('Error adding data');
     }
   }
-  async addRole(userId: number, role: RoleEntity) {
-    const user = await this.UserRepository.findOne({ where: { id: userId } });
+   async addRole(userId: number, role: RoleEntity) {
+    const user = await this.UserRepository.findOne({
+      where: { id: userId },
+      relations: { roles: true },
+    });
     if (!user) {
       throw new NotFoundException('User not found');
     }
@@ -187,4 +190,17 @@ export class UsersService {
 
     return this.UserRepository.save(user);
   }
+  async removeRole(userId: number, roleId:number) {
+    const user = await this.UserRepository.findOne({
+      where: { id: userId },
+      relations: { roles: true },
+    });
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+    user.roles = user.roles.filter(ro =>ro.id !== roleId)
+
+    return this.UserRepository.save(user);
+  }
+ 
 }

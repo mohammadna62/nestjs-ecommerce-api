@@ -117,4 +117,14 @@ export class AuthController {
       message: 'Role created successfully',
     });
   }
+  @Post('role/remove-to-user')
+  @ApiBearerAuth()
+  async removeRoleFromUser(@Body() roleToUser:RoleToUserDto, @Res() res: Response){
+    const role = await  this.authService.removeRoleFromUser(roleToUser.userId, roleToUser.roleId)
+    return res.status(HttpStatus.OK).json({
+      statusCode: HttpStatus.OK,
+      data: role,
+      message: 'Role created successfully',
+    });
+  }
 }
