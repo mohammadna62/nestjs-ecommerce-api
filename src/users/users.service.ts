@@ -9,6 +9,7 @@ import { User } from './entities/user.entity.js';
 import { Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import Role from './enums/Role.js';
+import { Role as RoleEntity } from '../auth/entities/role.entity.js';
 import { HttpException } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 
@@ -62,15 +63,15 @@ export class UsersService {
 
   async findOneUserByPermission(userId: number): Promise<User> {
     try {
-        const user = await this.UserRepository.findOne({
-      where: { id: userId },
-      relations: {
-        roles: {
-          permission: true,
+      const user = await this.UserRepository.findOne({
+        where: { id: userId },
+        relations: {
+          roles: {
+            permission: true,
+          },
+          permissions: true,
         },
-        permissions: true,
-      },
-    });
+      });
       if (!user) {
         throw new BadRequestException('User not found');
       }
@@ -176,5 +177,14 @@ export class UsersService {
       }
       throw new BadRequestException('Error adding data');
     }
+  }
+  async addRole(userId: number, role: RoleEntity) {
+    const user = await this.UserRepository.findOne({ where: { id: userId } });
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+    user?.roles.push(role);
+
+    return this.UserRepository.save(user);
   }
 }

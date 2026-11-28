@@ -1,7 +1,7 @@
 import {
   BadRequestException,
   Injectable,
-  Post,
+  NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
@@ -10,7 +10,7 @@ import { UsersService } from '../users/users.service.js';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Role } from './entities/role.entity.js';
-import RoleEnum from './../users/enums/Role.js'
+import RoleEnum from './../users/enums/Role.js';
 
 @Injectable()
 export class AuthService {
@@ -18,7 +18,7 @@ export class AuthService {
     private readonly usersService: UsersService,
     private readonly jwtService: JwtService,
     @InjectRepository(Role)
-    private readonly roleRepository : Repository<Role>
+    private readonly roleRepository: Repository<Role>,
   ) {}
 
   async register(mobile: string, password: string, display_name: string) {
@@ -50,7 +50,7 @@ export class AuthService {
       accessToken: token,
     };
   }
-  async getUserPermission(userId: number):Promise<string[]> {
+  async getUserPermission(userId: number): Promise<string[]> {
     const user = await this.usersService.findOneUserByPermission(userId);
 
     // Create a Set type constant
@@ -70,11 +70,24 @@ export class AuthService {
     return Array.from(permissions);
   }
 
-  @Post()
-  async createRole(name:string){
-     const role = await this.roleRepository.create({name});
+  async createRole(name: string) {
+    const role = await this.roleRepository.create({ name });
 
-     return this.roleRepository.save(role)
+    return this.roleRepository.save(role);
   }
+  async addRoleToUser(userId: number, roleId: number) {
+    const user = await this.usersService.findOneUserByPermission(userId);
+    const role = await this.roleRepository.findOne({ 
+      where: { id: roleId }, 
+    });
 
+    if (!role) {
+      throw new NotFoundException('Role not found');
+    }
+
+    if (!user.roles.find((ro) => ro.id === role.id)) {
+      return await this.usersService.addRole(userId, role);
+    }
+     throw new BadRequestException("Tis role already exist for user");
+  }
 }

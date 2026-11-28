@@ -14,6 +14,7 @@ import type { Response } from 'express';
 import { ApiTags, ApiOperation, ApiBody, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { Public } from './decorators/public.decorator.js';
 import { RoleDto } from './dto/role.dto.js';
+import { RoleToUserDto } from './dto/role-to-user.dto.js';
 
 @ApiTags('Authentication Management')
 @Controller('auth')
@@ -99,6 +100,17 @@ export class AuthController {
   @ApiBearerAuth()
   async createRole(@Body() createRoleDto: RoleDto, @Res() res: Response) {
     const role = await this.authService.createRole(createRoleDto?.name);
+    return res.status(HttpStatus.CREATED).json({
+      statusCode: HttpStatus.CREATED,
+      data: role,
+      message: 'Role created successfully',
+    });
+  }
+
+  @Post('role/append-to-user')
+  @ApiBearerAuth()
+  async addRoleToUser(@Body() roleToUser:RoleToUserDto, @Res() res: Response){
+    const role = await  this.authService.addRoleToUser(roleToUser.userId, roleToUser.roleId)
     return res.status(HttpStatus.CREATED).json({
       statusCode: HttpStatus.CREATED,
       data: role,
