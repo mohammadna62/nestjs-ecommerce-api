@@ -8,11 +8,14 @@ import { PassportModule } from '@nestjs/passport';
 import { AuthController } from './auth.controller.js';
 import { APP_GUARD } from '@nestjs/core';
 import { PermissionsGuard } from './guards/permissions.guard.js';
+import { Role } from './entities/role.entity.js';
+import { TypeOrmModule } from '@nestjs/typeorm';
 
 @Module({
   imports: [
     UsersModule,
     PassportModule,
+    TypeOrmModule.forFeature([Role]),
     JwtModule.registerAsync({
       imports: [ConfigModule],
       inject: [ConfigService],

@@ -1,18 +1,24 @@
 import {
   BadRequestException,
   Injectable,
+  Post,
   UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { UsersService } from '../users/users.service.js';
-import Role from '../users/enums/Role.js';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { Role } from './entities/role.entity.js';
+import RoleEnum from './../users/enums/Role.js'
 
 @Injectable()
 export class AuthService {
   constructor(
     private readonly usersService: UsersService,
     private readonly jwtService: JwtService,
+    @InjectRepository(Role)
+    private readonly roleRepository : Repository<Role>
   ) {}
 
   async register(mobile: string, password: string, display_name: string) {
@@ -20,7 +26,7 @@ export class AuthService {
       mobile,
       password,
       display_name,
-      role: Role.NormalUser,
+      role: RoleEnum.NormalUser,
     });
   }
 
@@ -63,4 +69,12 @@ export class AuthService {
     // Convert Set to Array and return
     return Array.from(permissions);
   }
+
+  @Post()
+  async createRole(name:string){
+     const role = await this.roleRepository.create({name});
+
+     return this.roleRepository.save(role)
+  }
+
 }

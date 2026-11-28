@@ -1,18 +1,26 @@
-import { Body, Controller, Get, HttpStatus, Param, Post, Res } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpStatus,
+  Param,
+  Post,
+  Res,
+} from '@nestjs/common';
 import { AuthService } from './auth.service.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 import type { Response } from 'express';
-import { ApiTags, ApiOperation, ApiBody, ApiResponse } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiBody, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { Public } from './decorators/public.decorator.js';
+import { RoleDto } from './dto/role.dto.js';
 
-@Public()
 @ApiTags('Authentication Management')
 @Controller('auth')
 export class AuthController {
   constructor(private authService: AuthService) {}
-
   @Post('register')
+  @Public()
   @ApiOperation({
     summary: 'Register a new user',
     description:
@@ -44,6 +52,7 @@ export class AuthController {
   }
 
   @Post('login')
+  @Public()
   @ApiOperation({
     summary: 'Authenticate a user',
     description:
@@ -74,13 +83,26 @@ export class AuthController {
   }
 
   @Get('getUserPermission/:user_id')
-  async getUserPermission(@Param('user_id') userId:number, @Res() res: Response) {
-    const permissions = await this.authService.getUserPermission(userId)
+  async getUserPermission(
+    @Param('user_id') userId: number,
+    @Res() res: Response,
+  ) {
+    const permissions = await this.authService.getUserPermission(userId);
 
     return res.status(HttpStatus.OK).json({
       statusCode: HttpStatus.OK,
       data: permissions,
       message: 'Permission list retrieved successfully',
+    });
+  }
+  @Post('role')
+  @ApiBearerAuth()
+  async createRole(@Body() createRoleDto: RoleDto, @Res() res: Response) {
+    const role = await this.authService.createRole(createRoleDto?.name);
+    return res.status(HttpStatus.CREATED).json({
+      statusCode: HttpStatus.CREATED,
+      data: role,
+      message: 'Role created successfully',
     });
   }
 }
