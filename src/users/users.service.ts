@@ -67,7 +67,7 @@ export class UsersService {
         where: { id: userId },
         relations: {
           roles: {
-            permission: true,
+            permissions: true,
           },
           permissions: true,
         },
@@ -81,6 +81,7 @@ export class UsersService {
       throw new BadRequestException('Error retrieving user');
     }
   }
+ 
   async findOne(id: number): Promise<User> {
     try {
       const user = await this.UserRepository.findOneBy({ id });

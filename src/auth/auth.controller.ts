@@ -22,6 +22,7 @@ import { Public } from './decorators/public.decorator.js';
 import { RoleDto } from './dto/role.dto.js';
 import { RoleToUserDto } from './dto/role-to-user.dto.js';
 import { CreatePermissionDto } from './dto/permission.dto.js';
+import { PermissionToRoleDto } from './dto/permission-to-role.dto.js';
 
 @ApiTags('Authentication Management')
 @Controller('auth')
@@ -91,6 +92,7 @@ export class AuthController {
   }
 
   @Get('getUserPermission/:user_id')
+   @ApiBearerAuth()
   async getUserPermission(
     @Param('user_id') userId: number,
     @Res() res: Response,
@@ -153,6 +155,16 @@ export class AuthController {
       message: 'Role created successfully',
     });
   }
+  @Get('role/get-role-permissions/:role_id')
+  @ApiBearerAuth()
+  async getRolePermission(@Param('role_id') role_id: number, @Res() res: Response) {
+    const role = await this.authService.getRolePermission(role_id);
+    return res.status(HttpStatus.OK).json({
+      statusCode: HttpStatus.OK,
+      data: role,
+      message: 'Role created successfully',
+    });
+  }
   @Post('permission/append-permission-role')
   @ApiBearerAuth()
   async createPermissionRole(
@@ -173,4 +185,18 @@ export class AuthController {
       message: 'Permission created successfully',
     });
   }
+  @Post('permission/append-to-role')
+  @ApiBearerAuth()
+  async addPermissionToRole(@Body() permissionToUserDto: PermissionToRoleDto, @Res() res: Response) {
+    const role = await this.authService.addPermissionToRole(
+      permissionToUserDto.permissionId,
+      permissionToUserDto.roleId,
+    );
+    return res.status(HttpStatus.CREATED).json({
+      statusCode: HttpStatus.CREATED,
+      data: role,
+      message: 'Role created successfully',
+    });
+  }
+  
 }

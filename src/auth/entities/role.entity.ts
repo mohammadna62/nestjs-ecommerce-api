@@ -12,5 +12,5 @@ export class Role {
 
   @ManyToMany(()=>Permission, {eager:true}) 
   @JoinTable({name:'role_permissions'})
-  permission:  Relation<Permission[]>
+  permissions:  Relation<Permission[]>
 }

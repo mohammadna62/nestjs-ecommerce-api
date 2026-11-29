@@ -60,7 +60,7 @@ export class AuthService {
     const permissions = new Set<string>();
     // Add all permission and role permission to Set constant (permissions)
     user?.roles.forEach((role) => {
-      role.permission?.forEach((per) => {
+      role.permissions?.forEach((per) => {
         permissions.add(per.name);
       });
     });
@@ -115,5 +115,50 @@ export class AuthService {
   async createPermission(name: string) {
     const permission = await this.permissionRepository.create({ name });
     return this.permissionRepository.save(permission);
+  }
+  async findOneRoleByPermission(roleId: number): Promise<Role> {
+    try {
+      const role = await this.roleRepository.findOne({
+        where: { id: roleId },
+        relations: {
+          permissions: true,
+        },
+      });
+      if (!role) {
+        throw new BadRequestException('User not found');
+      }
+
+      return role;
+    } catch (error) {
+      throw new BadRequestException('Error retrieving user');
+    }
+  }
+  async addPermissionToRole(permissionId: number, roleId: number) {
+    const role = await this.roleRepository.findOne({
+      where: { id: roleId },
+      relations: { permissions: true },
+    });
+    if (!role) {
+      throw new NotFoundException('Role not found');
+    }
+    if (!role.permissions.find((per) => per.id === permissionId)) {
+      const permission = await this.permissionRepository.findOne({
+        where: {
+          id: permissionId,
+        },
+      });
+
+      if (!permission) {
+        throw new NotFoundException('Permission not found');
+      }
+      role.permissions.push(permission);
+    } else {
+      throw new BadRequestException('This Permission already exist');
+    }
+    return this.roleRepository.save(role);
+  }
+  async getRolePermission(roleId: number) {
+    const role = await this.findOneRoleByPermission(roleId);
+    return role.permissions;
   }
 }
