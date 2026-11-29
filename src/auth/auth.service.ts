@@ -161,4 +161,30 @@ export class AuthService {
     const role = await this.findOneRoleByPermission(roleId);
     return role.permissions;
   }
+  async addPermissionToUser(userId: number, permissionId: number) {
+    const user = await this.usersService.findOneUserByPermission(userId);
+    const permission = await this.permissionRepository.findOne({
+      where: { id: permissionId },
+    });
+
+    if (!permission) {
+      throw new NotFoundException('Permission not found');
+    }
+
+    if (!user.permissions.find((per) => per.id === permissionId)) {
+      let assignWithRole = false;
+      user.roles.forEach((ro) => {
+        ro.permissions.forEach((per) => {
+          if (per.id === permissionId) {
+            assignWithRole = true;
+          }
+        });
+      });
+      if (assignWithRole) {
+        throw new BadRequestException('This Permission already exist for user');
+      }
+      return await this.usersService.addPermission(userId, permission);
+    }
+    throw new BadRequestException('This Permission already exist for user');
+  }
 }

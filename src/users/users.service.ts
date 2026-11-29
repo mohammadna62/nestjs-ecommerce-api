@@ -10,6 +10,7 @@ import { Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import Role from './enums/Role.js';
 import { Role as RoleEntity } from '../auth/entities/role.entity.js';
+import { Permission as PermissionEntity } from '../auth/entities/permission.entity.js';
 import { HttpException } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 
@@ -188,6 +189,18 @@ export class UsersService {
       throw new NotFoundException('User not found');
     }
     user?.roles.push(role);
+
+    return this.UserRepository.save(user);
+  }
+   async addPermission(userId: number, permission: PermissionEntity) {
+    const user = await this.UserRepository.findOne({
+      where: { id: userId },
+      relations: { permissions: true },
+    });
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+    user?.permissions.push(permission);
 
     return this.UserRepository.save(user);
   }
