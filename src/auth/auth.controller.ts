@@ -21,7 +21,7 @@ import {
 import { Public } from './decorators/public.decorator.js';
 import { RoleDto } from './dto/role.dto.js';
 import { RoleToUserDto } from './dto/role-to-user.dto.js';
-import { PermissionDto } from './dto/permission.dto.js';
+import { CreatePermissionDto } from './dto/permission.dto.js';
 
 @ApiTags('Authentication Management')
 @Controller('auth')
@@ -156,16 +156,20 @@ export class AuthController {
   @Post('permission/append-permission-role')
   @ApiBearerAuth()
   async createPermissionRole(
-    @Body() permissionDto: PermissionDto,
+    @Body() createPermissionDto: CreatePermissionDto,
     @Res() res: Response,
   ) {
-    const permission = await this.authService.createPermission(
-      permissionDto.name,
+    const permissionNames = Array.isArray(createPermissionDto.name)
+      ? createPermissionDto.name
+      : [createPermissionDto.name];
+
+    const permissions = await Promise.all(
+      permissionNames.map((name) => this.authService.createPermission(name)),
     );
 
     return res.status(HttpStatus.CREATED).json({
       statusCode: HttpStatus.CREATED,
-      data: permission,
+      data: permissions,
       message: 'Permission created successfully',
     });
   }
