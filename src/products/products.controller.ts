@@ -32,8 +32,10 @@ import {
 } from '@nestjs/swagger';
 import { Roles } from '../auth/decorators/roles.decorator.js';
 import Role from '../users/enums/Role.js';
+import { Permissions } from '../auth/decorators/permissions.decorator.js';
 
 
+@Permissions('product.create')
 @ApiBearerAuth()
 @ApiTags('Product Management')
 @Controller('products')
@@ -44,6 +46,7 @@ export class ProductsController {
 
   // Create a new product
   @Post()
+  
   @Roles(Role.admin, Role.Moderator)
   @ApiOperation({
     summary: 'Create a new product',

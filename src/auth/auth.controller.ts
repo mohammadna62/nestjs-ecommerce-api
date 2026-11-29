@@ -11,10 +11,17 @@ import { AuthService } from './auth.service.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 import type { Response } from 'express';
-import { ApiTags, ApiOperation, ApiBody, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiBody,
+  ApiResponse,
+  ApiBearerAuth,
+} from '@nestjs/swagger';
 import { Public } from './decorators/public.decorator.js';
 import { RoleDto } from './dto/role.dto.js';
 import { RoleToUserDto } from './dto/role-to-user.dto.js';
+import { PermissionDto } from './dto/permission.dto.js';
 
 @ApiTags('Authentication Management')
 @Controller('auth')
@@ -109,8 +116,11 @@ export class AuthController {
 
   @Post('role/append-to-user')
   @ApiBearerAuth()
-  async addRoleToUser(@Body() roleToUser:RoleToUserDto, @Res() res: Response){
-    const role = await  this.authService.addRoleToUser(roleToUser.userId, roleToUser.roleId)
+  async addRoleToUser(@Body() roleToUser: RoleToUserDto, @Res() res: Response) {
+    const role = await this.authService.addRoleToUser(
+      roleToUser.userId,
+      roleToUser.roleId,
+    );
     return res.status(HttpStatus.CREATED).json({
       statusCode: HttpStatus.CREATED,
       data: role,
@@ -119,8 +129,14 @@ export class AuthController {
   }
   @Post('role/remove-to-user')
   @ApiBearerAuth()
-  async removeRoleFromUser(@Body() roleToUser:RoleToUserDto, @Res() res: Response){
-    const role = await  this.authService.removeRoleFromUser(roleToUser.userId, roleToUser.roleId)
+  async removeRoleFromUser(
+    @Body() roleToUser: RoleToUserDto,
+    @Res() res: Response,
+  ) {
+    const role = await this.authService.removeRoleFromUser(
+      roleToUser.userId,
+      roleToUser.roleId,
+    );
     return res.status(HttpStatus.OK).json({
       statusCode: HttpStatus.OK,
       data: role,
@@ -129,12 +145,28 @@ export class AuthController {
   }
   @Get('role/get-user-roles/:user_id')
   @ApiBearerAuth()
-  async getUserRoles(@Param("user_id")user_id:number, @Res() res: Response){
-    const role = await  this.authService.getUserRoles(user_id)
+  async getUserRoles(@Param('user_id') user_id: number, @Res() res: Response) {
+    const role = await this.authService.getUserRoles(user_id);
     return res.status(HttpStatus.OK).json({
       statusCode: HttpStatus.OK,
       data: role,
       message: 'Role created successfully',
+    });
+  }
+  @Post('permission/append-permission-role')
+  @ApiBearerAuth()
+  async createPermissionRole(
+    @Body() permissionDto: PermissionDto,
+    @Res() res: Response,
+  ) {
+    const permission = await this.authService.createPermission(
+      permissionDto.name,
+    );
+
+    return res.status(HttpStatus.CREATED).json({
+      statusCode: HttpStatus.CREATED,
+      data: permission,
+      message: 'Permission created successfully',
     });
   }
 }

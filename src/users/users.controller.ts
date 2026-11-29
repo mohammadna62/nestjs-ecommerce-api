@@ -44,7 +44,7 @@ export class UsersController {
   // Create a new user
 
   @Post()
-  //@Permission('users.create')
+  @Permissions('users.create')
   @ApiOperation({
     summary: 'Create a new user',
     description: 'Registers a new user account.',
@@ -165,6 +165,7 @@ export class UsersController {
   // Update a user
 
   @Patch(':id')
+  @Permissions('users.create')
   @ApiOperation({
     summary: 'Update a user',
     description: 'Updates user information.',
@@ -207,6 +208,7 @@ export class UsersController {
   // Delete a user
 
   @Delete(':id')
+  @Permissions('users.create')
   @ApiOperation({
     summary: 'Delete a user',
     description: 'Deletes a user account.',

@@ -11,6 +11,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Role } from './entities/role.entity.js';
 import RoleEnum from './../users/enums/Role.js';
+import { Permission } from './entities/permission.entity.js';
 
 @Injectable()
 export class AuthService {
@@ -19,6 +20,8 @@ export class AuthService {
     private readonly jwtService: JwtService,
     @InjectRepository(Role)
     private readonly roleRepository: Repository<Role>,
+    @InjectRepository(Permission)
+    private readonly permissionRepository: Repository<Permission>,
   ) {}
 
   async register(mobile: string, password: string, display_name: string) {
@@ -108,5 +111,9 @@ export class AuthService {
   async getUserRoles(userId: number) {
     const user = await this.usersService.findOneUserByPermission(userId);
     return user.roles;
+  }
+  async createPermission(name: string) {
+    const permission = await this.permissionRepository.create({ name });
+    return this.permissionRepository.save(permission);
   }
 }

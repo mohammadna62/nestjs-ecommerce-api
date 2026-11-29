@@ -25,15 +25,15 @@ import {
 } from '@nestjs/swagger';
 import { Roles } from '../auth/decorators/roles.decorator.js';
 import Role from '../users/enums/Role.js';
+import { Permissions } from '../auth/decorators/permissions.decorator.js';
 
-
-
+@Permissions('category.create')
 @ApiBearerAuth()
 @ApiTags('Categories Management')
 @Controller('categories')
 export class CategoriesController {
   constructor(private readonly categoriesService: CategoriesService) {}
-  
+
   @Post()
   @Roles(Role.admin, Role.Moderator)
   @ApiOperation({
@@ -63,7 +63,7 @@ export class CategoriesController {
       message: 'Category created successfully',
     });
   }
-   
+
   @Get()
   @ApiOperation({
     summary: 'Retrieve all categories',
