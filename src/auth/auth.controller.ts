@@ -127,4 +127,14 @@ export class AuthController {
       message: 'Role created successfully',
     });
   }
+  @Get('role/get-user-roles/:user_id')
+  @ApiBearerAuth()
+  async getUserRoles(@Param("user_id")user_id:number, @Res() res: Response){
+    const role = await  this.authService.getUserRoles(user_id)
+    return res.status(HttpStatus.OK).json({
+      statusCode: HttpStatus.OK,
+      data: role,
+      message: 'Role created successfully',
+    });
+  }
 }

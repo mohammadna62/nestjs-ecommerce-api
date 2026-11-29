@@ -105,4 +105,8 @@ export class AuthService {
     }
     throw new BadRequestException('This role not exist for user');
   }
+  async getUserRoles(userId: number) {
+    const user = await this.usersService.findOneUserByPermission(userId);
+    return user.roles;
+  }
 }
