@@ -24,6 +24,7 @@ import { RoleToUserDto } from './dto/role-to-user.dto.js';
 import { CreatePermissionDto } from './dto/permission.dto.js';
 import { PermissionToRoleDto } from './dto/permission-to-role.dto.js';
 import { PermissionToUserDto } from './dto/permission-to-user.dto.js';
+import { Permissions } from './decorators/permissions.decorator.js';
 
 @ApiTags('Authentication Management')
 @Controller('auth')
@@ -92,13 +93,14 @@ export class AuthController {
     });
   }
 
-  @Get('getUserPermission/:user_id')
-   @ApiBearerAuth()
-  async getUserPermission(
+  @Get('get-user-all-Permissions/:user_id')
+  @Permissions('permission.read')
+  @ApiBearerAuth()
+  async getUserAllPermission(
     @Param('user_id') userId: number,
     @Res() res: Response,
   ) {
-    const permissions = await this.authService.getUserPermission(userId);
+    const permissions = await this.authService.getUserAllPermissions(userId);
 
     return res.status(HttpStatus.OK).json({
       statusCode: HttpStatus.OK,
@@ -107,6 +109,7 @@ export class AuthController {
     });
   }
   @Post('role')
+  @Permissions('role.create')
   @ApiBearerAuth()
   async createRole(@Body() createRoleDto: RoleDto, @Res() res: Response) {
     const role = await this.authService.createRole(createRoleDto?.name);
@@ -118,6 +121,7 @@ export class AuthController {
   }
 
   @Post('role/append-to-user')
+  @Permissions('users.create')
   @ApiBearerAuth()
   async addRoleToUser(@Body() roleToUser: RoleToUserDto, @Res() res: Response) {
     const role = await this.authService.addRoleToUser(
@@ -131,6 +135,7 @@ export class AuthController {
     });
   }
   @Post('role/remove-to-user')
+  @Permissions('users.create')
   @ApiBearerAuth()
   async removeRoleFromUser(
     @Body() roleToUser: RoleToUserDto,
@@ -147,6 +152,7 @@ export class AuthController {
     });
   }
   @Get('role/get-user-roles/:user_id')
+  @Permissions('role.all')
   @ApiBearerAuth()
   async getUserRoles(@Param('user_id') user_id: number, @Res() res: Response) {
     const role = await this.authService.getUserRoles(user_id);
@@ -156,9 +162,14 @@ export class AuthController {
       message: 'Role created successfully',
     });
   }
+
   @Get('role/get-role-permissions/:role_id')
+  @Permissions('role.all')
   @ApiBearerAuth()
-  async getRolePermission(@Param('role_id') role_id: number, @Res() res: Response) {
+  async getRolePermission(
+    @Param('role_id') role_id: number,
+    @Res() res: Response,
+  ) {
     const role = await this.authService.getRolePermission(role_id);
     return res.status(HttpStatus.OK).json({
       statusCode: HttpStatus.OK,
@@ -166,9 +177,10 @@ export class AuthController {
       message: 'Role created successfully',
     });
   }
-  @Post('permission/append-permission-role')
+  @Post('permission')
+  @Permissions('permission.create')
   @ApiBearerAuth()
-  async createPermissionRole(
+  async createPermission(
     @Body() createPermissionDto: CreatePermissionDto,
     @Res() res: Response,
   ) {
@@ -187,8 +199,12 @@ export class AuthController {
     });
   }
   @Post('permission/append-to-role')
+  @Permissions('permission.all')
   @ApiBearerAuth()
-  async addPermissionToRole(@Body() permissionToRoleDto: PermissionToRoleDto, @Res() res: Response) {
+  async addPermissionToRole(
+    @Body() permissionToRoleDto: PermissionToRoleDto,
+    @Res() res: Response,
+  ) {
     const role = await this.authService.addPermissionToRole(
       permissionToRoleDto.permissionId,
       permissionToRoleDto.roleId,
@@ -200,8 +216,12 @@ export class AuthController {
     });
   }
   @Post('permission/append-to-user')
+  @Permissions('permission.all')
   @ApiBearerAuth()
-  async addPermissionToUser(@Body() permissionToUserDto: PermissionToUserDto, @Res() res: Response) {
+  async addPermissionToUser(
+    @Body() permissionToUserDto: PermissionToUserDto,
+    @Res() res: Response,
+  ) {
     const role = await this.authService.addPermissionToUser(
       permissionToUserDto.userId,
       permissionToUserDto.permissionId,
@@ -213,8 +233,12 @@ export class AuthController {
     });
   }
   @Post('permission/remove-from-role')
+  @Permissions('permission.all')
   @ApiBearerAuth()
-  async removePermissionFromRole(@Body() permissionFromRoleDto: PermissionToRoleDto, @Res() res: Response) {
+  async removePermissionFromRole(
+    @Body() permissionFromRoleDto: PermissionToRoleDto,
+    @Res() res: Response,
+  ) {
     const role = await this.authService.removePermissionFromRole(
       permissionFromRoleDto.roleId,
       permissionFromRoleDto.permissionId,
@@ -226,8 +250,12 @@ export class AuthController {
     });
   }
   @Post('permission/remove-from-user')
+  @Permissions('permission.all')
   @ApiBearerAuth()
-  async removePermissionFromUser(@Body() permissionFromUserDto: PermissionToUserDto, @Res() res: Response) {
+  async removePermissionFromUser(
+    @Body() permissionFromUserDto: PermissionToUserDto,
+    @Res() res: Response,
+  ) {
     const role = await this.authService.removePermissionFromUser(
       permissionFromUserDto.userId,
       permissionFromUserDto.permissionId,

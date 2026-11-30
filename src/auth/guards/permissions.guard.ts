@@ -27,7 +27,7 @@ export class PermissionsGuard implements CanActivate {
     const userId = user.userId;
 
     // Get User Permission
-    const userPermission = await this.authService.getUserPermission(userId);
+    const userPermission = await this.authService.getUserAllPermissions(userId);
     const hasPermissions = requiredPermissions.every((permission) =>
       userPermission.includes(permission),
     );

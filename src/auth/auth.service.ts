@@ -4,6 +4,8 @@ import {
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
+import { ConflictException } from '@nestjs/common';
+import { QueryFailedError } from 'typeorm';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { UsersService } from '../users/users.service.js';
@@ -53,7 +55,7 @@ export class AuthService {
       accessToken: token,
     };
   }
-  async getUserPermission(userId: number): Promise<string[]> {
+  async getUserAllPermissions(userId: number): Promise<string[]> {
     const user = await this.usersService.findOneUserByPermission(userId);
 
     // Create a Set type constant
@@ -113,9 +115,20 @@ export class AuthService {
     return user.roles;
   }
   async createPermission(name: string) {
-    const permission = await this.permissionRepository.create({ name });
-    return this.permissionRepository.save(permission);
+  try {
+    const permission = this.permissionRepository.create({ name });
+
+    return await this.permissionRepository.save(permission);
+  } catch (error: any) {
+    if (error?.driverError?.code === 'ER_DUP_ENTRY') {
+      throw new ConflictException(
+        `Permission "${name}" already exists`,
+      );
+    }
+
+    throw error;
   }
+}
   async findOneRoleByPermission(roleId: number): Promise<Role> {
     try {
       const role = await this.roleRepository.findOne({
@@ -223,4 +236,5 @@ export class AuthService {
     }
     throw new BadRequestException('This role not exist for user');
   }
+
 }
