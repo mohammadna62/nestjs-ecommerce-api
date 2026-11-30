@@ -212,5 +212,30 @@ export class AuthController {
       message: 'Role created successfully',
     });
   }
-  
+  @Post('permission/remove-from-role')
+  @ApiBearerAuth()
+  async removePermissionFromRole(@Body() permissionFromRoleDto: PermissionToRoleDto, @Res() res: Response) {
+    const role = await this.authService.removePermissionFromRole(
+      permissionFromRoleDto.roleId,
+      permissionFromRoleDto.permissionId,
+    );
+    return res.status(HttpStatus.OK).json({
+      statusCode: HttpStatus.OK,
+      data: role,
+      message: 'Role created successfully',
+    });
+  }
+  @Post('permission/remove-from-user')
+  @ApiBearerAuth()
+  async removePermissionFromUser(@Body() permissionFromUserDto: PermissionToUserDto, @Res() res: Response) {
+    const role = await this.authService.removePermissionFromUser(
+      permissionFromUserDto.userId,
+      permissionFromUserDto.permissionId,
+    );
+    return res.status(HttpStatus.OK).json({
+      statusCode: HttpStatus.OK,
+      data: role,
+      message: 'Role created successfully',
+    });
+  }
 }

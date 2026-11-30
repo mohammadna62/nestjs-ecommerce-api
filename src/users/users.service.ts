@@ -216,5 +216,17 @@ export class UsersService {
 
     return this.UserRepository.save(user);
   }
+    async removePermission(userId: number, permissionId:number) {
+    const user = await this.UserRepository.findOne({
+      where: { id: userId },
+      relations: { permissions: true },
+    });
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+    user.permissions = user.permissions.filter(per =>per.id !== permissionId)
+
+    return this.UserRepository.save(user);
+  }
  
 }

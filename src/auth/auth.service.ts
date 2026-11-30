@@ -187,4 +187,40 @@ export class AuthService {
     }
     throw new BadRequestException('This Permission already exist for user');
   }
+  async removePermissionFromRole(roleId: number, permissionId: number) {
+    const permission = await this.permissionRepository.findOne({
+      where: { id: permissionId },
+    });
+    if (!permission) {
+      throw new NotFoundException('Permission not found');
+    }
+    const role = await this.roleRepository.findOne({
+      where: { id: roleId },
+      relations:{permissions:true}
+    });
+
+    if (!role) {
+      throw new NotFoundException('Role not found');
+    }
+
+    role.permissions = role.permissions.filter(
+      (per) => per.id !== permissionId,
+    );
+
+    return this.roleRepository.save(role);
+  }
+  async removePermissionFromUser(userId: number, permissionId: number) {
+    const user = await this.usersService.findOneUserByPermission(userId);
+    const permission = await this.permissionRepository.findOne({
+      where: { id: permissionId },
+    });
+    if (!permission) {
+      throw new NotFoundException('Permission not found');
+    }
+
+    if (user.permissions.find((per) => per.id === permissionId)) {
+      return await this.usersService.removePermission(userId, permissionId);
+    }
+    throw new BadRequestException('This role not exist for user');
+  }
 }
