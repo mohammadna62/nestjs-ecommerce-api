@@ -29,7 +29,7 @@ export class PermissionsGuard implements CanActivate {
     // Get User Permission
     const userPermission = await this.authService.getUserAllPermissions(userId);
     const hasPermissions = requiredPermissions.every((permission) =>
-      userPermission.includes(permission),
+      userPermission.includes(this.cleanOwn(permission)),
     );
 
     if (!hasPermissions)
@@ -37,5 +37,12 @@ export class PermissionsGuard implements CanActivate {
         'You do not have permission for this action',
       );
     return true;
+  }
+
+  private cleanOwn(str:string){
+    if(str.endsWith(":own")){
+      str.slice(0,-4)
+    }
+    return str
   }
 }
