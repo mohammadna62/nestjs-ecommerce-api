@@ -33,7 +33,6 @@ import {
 import { Roles } from '../auth/decorators/roles.decorator.js';
 import { Permissions } from '../auth/decorators/permissions.decorator.js';
 
-
 @Roles(Role.admin, Role.Moderator)
 @ApiBearerAuth()
 @ApiTags('Users Management')
@@ -44,7 +43,7 @@ export class UsersController {
   // Create a new user
 
   @Post()
-  @Permissions('users.create')
+  @Permissions('users:create')
   @ApiOperation({
     summary: 'Create a new user',
     description: 'Registers a new user account.',
@@ -72,7 +71,7 @@ export class UsersController {
 
   // Get all users with optional role filter and pagination
   @Get()
-  @Permissions('read.user')
+  @Permissions('read:user')
   @ApiOperation({
     summary: 'Get all users',
     description:
@@ -129,7 +128,7 @@ export class UsersController {
   // Get a user by ID
 
   @Get(':id')
-  @Permissions('read.user')
+  @Permissions('read:user')
   @ApiOperation({
     summary: 'Get a user by ID',
     description: 'Returns details of a specific user.',
@@ -165,7 +164,7 @@ export class UsersController {
   // Update a user
 
   @Patch(':id')
-  @Permissions('users.create')
+  @Permissions('users:create')
   @ApiOperation({
     summary: 'Update a user',
     description: 'Updates user information.',
@@ -208,7 +207,7 @@ export class UsersController {
   // Delete a user
 
   @Delete(':id')
-  @Permissions('users.create')
+  @Permissions('users:create')
   @ApiOperation({
     summary: 'Delete a user',
     description: 'Deletes a user account.',

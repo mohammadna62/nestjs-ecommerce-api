@@ -27,7 +27,7 @@ import { Roles } from '../auth/decorators/roles.decorator.js';
 import Role from '../users/enums/Role.js';
 import { Permissions } from '../auth/decorators/permissions.decorator.js';
 
-@Permissions('category.create')
+@Permissions('category:create')
 @ApiBearerAuth()
 @ApiTags('Categories Management')
 @Controller('categories')

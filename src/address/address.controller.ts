@@ -21,6 +21,7 @@ import {
   ApiBody,
   ApiBearerAuth,
 } from '@nestjs/swagger';
+import { Permissions } from '../auth/decorators/permissions.decorator.js';
 
 @ApiBearerAuth()
 @ApiTags('Address Management')
@@ -138,6 +139,7 @@ export class AddressController {
   }
 
   @Delete(':id')
+  @Permissions('address:delete:own')
   @ApiOperation({
     summary: 'Delete an address',
     description: 'Deletes an existing address by its ID.',

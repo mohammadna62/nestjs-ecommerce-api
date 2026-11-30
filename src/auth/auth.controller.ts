@@ -94,7 +94,7 @@ export class AuthController {
   }
 
   @Get('get-user-all-Permissions/:user_id')
-  @Permissions('permission.read')
+  @Permissions('permission:read')
   @ApiBearerAuth()
   async getUserAllPermission(
     @Param('user_id') userId: number,
@@ -109,7 +109,7 @@ export class AuthController {
     });
   }
   @Post('role')
-  @Permissions('role.create')
+  @Permissions('role:create')
   @ApiBearerAuth()
   async createRole(@Body() createRoleDto: RoleDto, @Res() res: Response) {
     const role = await this.authService.createRole(createRoleDto?.name);
@@ -121,7 +121,7 @@ export class AuthController {
   }
 
   @Post('role/append-to-user')
-  @Permissions('users.create')
+  @Permissions('users:create')
   @ApiBearerAuth()
   async addRoleToUser(@Body() roleToUser: RoleToUserDto, @Res() res: Response) {
     const role = await this.authService.addRoleToUser(
@@ -135,7 +135,7 @@ export class AuthController {
     });
   }
   @Post('role/remove-to-user')
-  @Permissions('users.create')
+  @Permissions('users:create')
   @ApiBearerAuth()
   async removeRoleFromUser(
     @Body() roleToUser: RoleToUserDto,
@@ -152,7 +152,7 @@ export class AuthController {
     });
   }
   @Get('role/get-user-roles/:user_id')
-  @Permissions('role.all')
+  @Permissions('role:all')
   @ApiBearerAuth()
   async getUserRoles(@Param('user_id') user_id: number, @Res() res: Response) {
     const role = await this.authService.getUserRoles(user_id);
@@ -164,7 +164,7 @@ export class AuthController {
   }
 
   @Get('role/get-role-permissions/:role_id')
-  @Permissions('role.all')
+  @Permissions('role:all')
   @ApiBearerAuth()
   async getRolePermission(
     @Param('role_id') role_id: number,
@@ -178,7 +178,7 @@ export class AuthController {
     });
   }
   @Post('permission')
-  @Permissions('permission.create')
+  @Permissions('permission:create')
   @ApiBearerAuth()
   async createPermission(
     @Body() createPermissionDto: CreatePermissionDto,
@@ -199,7 +199,7 @@ export class AuthController {
     });
   }
   @Post('permission/append-to-role')
-  @Permissions('permission.all')
+  @Permissions('permission:all')
   @ApiBearerAuth()
   async addPermissionToRole(
     @Body() permissionToRoleDto: PermissionToRoleDto,
@@ -216,7 +216,7 @@ export class AuthController {
     });
   }
   @Post('permission/append-to-user')
-  @Permissions('permission.all')
+  @Permissions('permission:all')
   @ApiBearerAuth()
   async addPermissionToUser(
     @Body() permissionToUserDto: PermissionToUserDto,
@@ -233,7 +233,7 @@ export class AuthController {
     });
   }
   @Post('permission/remove-from-role')
-  @Permissions('permission.all')
+  @Permissions('permission:all')
   @ApiBearerAuth()
   async removePermissionFromRole(
     @Body() permissionFromRoleDto: PermissionToRoleDto,
@@ -250,7 +250,7 @@ export class AuthController {
     });
   }
   @Post('permission/remove-from-user')
-  @Permissions('permission.all')
+  @Permissions('permission:all')
   @ApiBearerAuth()
   async removePermissionFromUser(
     @Body() permissionFromUserDto: PermissionToUserDto,

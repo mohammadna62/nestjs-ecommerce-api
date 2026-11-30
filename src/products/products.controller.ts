@@ -1,4 +1,3 @@
-
 import {
   Controller,
   Get,
@@ -34,19 +33,15 @@ import { Roles } from '../auth/decorators/roles.decorator.js';
 import Role from '../users/enums/Role.js';
 import { Permissions } from '../auth/decorators/permissions.decorator.js';
 
-
-@Permissions('product.create')
+@Permissions('product:create')
 @ApiBearerAuth()
 @ApiTags('Product Management')
 @Controller('products')
 export class ProductsController {
-  constructor(
-    private readonly productsService: ProductsService,
-  ) {}
+  constructor(private readonly productsService: ProductsService) {}
 
   // Create a new product
   @Post()
-  
   @Roles(Role.admin, Role.Moderator)
   @ApiOperation({
     summary: 'Create a new product',
@@ -67,9 +62,7 @@ export class ProductsController {
     @Body() createProductDto: CreateProductDto,
     @Res() res: Response,
   ) {
-    const product = await this.productsService.create(
-      createProductDto,
-    );
+    const product = await this.productsService.create(createProductDto);
 
     return res.status(HttpStatus.CREATED).json({
       message: 'Product created successfully',
@@ -114,10 +107,7 @@ export class ProductsController {
 
     @Res() res: Response,
   ) {
-    const products = await this.productsService.findAll(
-      page,
-      limit,
-    );
+    const products = await this.productsService.findAll(page, limit);
 
     return res.status(HttpStatus.OK).json({
       message: 'Products retrieved successfully',
@@ -145,10 +135,7 @@ export class ProductsController {
     status: HttpStatus.NOT_FOUND,
     description: 'Product not found.',
   })
-  async findOne(
-    @Param('id', ParseIntPipe) id: number,
-    @Res() res: Response,
-  ) {
+  async findOne(@Param('id', ParseIntPipe) id: number, @Res() res: Response) {
     const product = await this.productsService.findOne(id);
 
     return res.status(HttpStatus.OK).json({
@@ -190,10 +177,7 @@ export class ProductsController {
     @Body() updateProductDto: UpdateProductDto,
     @Res() res: Response,
   ) {
-    const product = await this.productsService.update(
-      id,
-      updateProductDto,
-    );
+    const product = await this.productsService.update(id, updateProductDto);
 
     return res.status(HttpStatus.OK).json({
       message: 'Product updated successfully',
@@ -226,10 +210,7 @@ export class ProductsController {
   ) {
     const { user_id, product_id } = bookmarkProductDto;
 
-    await this.productsService.removeProductFromBasket(
-      user_id,
-      product_id,
-    );
+    await this.productsService.removeProductFromBasket(user_id, product_id);
 
     return res.status(HttpStatus.OK).json({
       message: 'Product removed from basket successfully',
@@ -257,10 +238,7 @@ export class ProductsController {
     status: HttpStatus.NOT_FOUND,
     description: 'Product not found.',
   })
-  async remove(
-    @Param('id', ParseIntPipe) id: number,
-    @Res() res: Response,
-  ) {
+  async remove(@Param('id', ParseIntPipe) id: number, @Res() res: Response) {
     await this.productsService.remove(id);
 
     return res.status(HttpStatus.OK).json({
@@ -272,8 +250,7 @@ export class ProductsController {
   @Post('bookmark-product')
   @ApiOperation({
     summary: 'Bookmark or unbookmark a product',
-    description:
-      "Adds or removes a product from the user's bookmarks.",
+    description: "Adds or removes a product from the user's bookmarks.",
   })
   @ApiBody({
     type: BookmarkProductDto,
@@ -309,8 +286,7 @@ export class ProductsController {
   @Post('add-basket')
   @ApiOperation({
     summary: 'Add a product to the shopping basket',
-    description:
-      "Adds the specified product to the user's shopping basket.",
+    description: "Adds the specified product to the user's shopping basket.",
   })
   @ApiBody({
     type: BookmarkProductDto,
