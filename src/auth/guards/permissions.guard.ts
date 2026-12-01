@@ -23,13 +23,12 @@ export class PermissionsGuard implements CanActivate {
     if (!requiredPermissions) return true;
 
     // Get User Data
-    const { user } = context.switchToHttp().getRequest();
-    const userId = user.userId;
+    const request = context.switchToHttp().getRequest();
+    const userId = request.user.userId;
 
     // Get User Permission
     const userPermission = await this.authService.getUserAllPermissions(userId);
-  
-    
+
     const hasPermissions = requiredPermissions.every((permission) =>
       userPermission.includes(this.cleanOwn(permission)),
     );
@@ -38,13 +37,27 @@ export class PermissionsGuard implements CanActivate {
       throw new ForbiddenException(
         'You do not have permission for this action',
       );
+
+    // Check Resource Own
+    requiredPermissions.forEach((permission) => {
+      if (permission.endsWith(':own')) {
+        const [resource, action] = permission.split(':');
+        const paramId = request.params['id'];
+
+      }
+    });
+
     return true;
   }
 
-  private cleanOwn(str:string){
-    if(str.endsWith(":own")){
-     return str.slice(0,-4)
+  private cleanOwn(str: string) {
+    if (str.endsWith(':own')) {
+      return str.slice(0, -4);
     }
-    return str
+    return str;
+  }
+
+  private async checkOwnership(resource : string , userId:number , resourceID:number){
+
   }
 }
