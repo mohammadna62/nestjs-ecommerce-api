@@ -20,6 +20,7 @@ import { BodyLoggerMiddleware } from './middlewares/body-logger/body-logger.midd
 import { APP_GUARD } from '@nestjs/core';
 import { JwtAuthGuard } from './auth/guards/jwt-auth.guard.js';
 import { RolesGuard } from './auth/guards/roles.guard.js';
+import { SeederModule } from './seeder/seeder.module.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -50,6 +51,7 @@ const __dirname = dirname(__filename);
     CategoriesModule,
     OrdersModule,
     IpTrackerModule,
+    SeederModule,
   ],
   controllers: [AppController],
   providers: [
