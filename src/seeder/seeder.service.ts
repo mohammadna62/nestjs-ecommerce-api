@@ -1,7 +1,7 @@
 import { Injectable, OnApplicationBootstrap } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Role } from '../auth/entities/role.entity.js';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { Permission } from '../auth/entities/permission.entity.js';
 
 @Injectable()
@@ -33,6 +33,7 @@ export class SeederService implements OnApplicationBootstrap {
       'product:create',
       'product:read',
       'product:delete',
+      'product:edit',
     ];
     for (const perName of permissions) {
       let permission = await this.permissionRepository.findOne({
@@ -47,9 +48,28 @@ export class SeederService implements OnApplicationBootstrap {
     //Step 2 Create Role
     const roles = [
       // User Roles
-      'admin',
-      'manager',
-      'user',
+      { name: 'admin', permissions: permissions },
+      { name: 'manager', permissions: [] },
+      { name: 'user', permissions: [] },
     ];
+    for (const roleObj of roles) {
+      let role = await this.roleRepository.findOne({
+        where: { name: roleObj.name },
+      });
+      const permissions_data = await this.permissionRepository.findBy({
+        name: In(roleObj.permissions),
+      });
+
+      if (!role) {
+        let role = this.roleRepository.create({
+          name: roleObj.name,
+          permissions: permissions_data,
+        });
+        await this.roleRepository.save(role);
+      } else {
+        role.permissions = permissions_data;
+        await this.roleRepository.save(role);
+      }
+    }
   }
 }
