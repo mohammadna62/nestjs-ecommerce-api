@@ -11,12 +11,13 @@ import { PermissionsGuard } from './guards/permissions.guard.js';
 import { Role } from './entities/role.entity.js';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Permission } from './entities/permission.entity.js';
+import { Address } from './../address/entities/address.entity.js';
 
 @Module({
   imports: [
     UsersModule,
     PassportModule,
-    TypeOrmModule.forFeature([Role,Permission]),
+    TypeOrmModule.forFeature([Role, Permission, Address]),
     JwtModule.registerAsync({
       imports: [ConfigModule],
       inject: [ConfigService],

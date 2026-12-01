@@ -3,14 +3,20 @@ import {
   ExecutionContext,
   ForbiddenException,
   Injectable,
+  NotFoundException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { AuthService } from '../auth.service.js';
 import { PERMISSIONS_KEY } from '../decorators/permissions.decorator.js';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Address } from '../../address/entities/address.entity.js';
+import { Repository } from 'typeorm';
 
 @Injectable()
 export class PermissionsGuard implements CanActivate {
   constructor(
+    @InjectRepository(Address)
+    private readonly addressRepository: Repository<Address>,
     private reflector: Reflector,
     private authService: AuthService,
   ) {}
@@ -39,13 +45,20 @@ export class PermissionsGuard implements CanActivate {
       );
 
     // Check Resource Own
-    requiredPermissions.forEach((permission) => {
+    for (const permission of requiredPermissions) {
       if (permission.endsWith(':own')) {
         const [resource, action] = permission.split(':');
         const paramId = request.params['id'];
 
+        const isOwner = await this.checkOwnership(resource, userId, paramId);
+        if (isOwner) {
+          return true;
+        } else
+          throw new ForbiddenException(
+            'You do not have permission for this action or You are not owner',
+          );
       }
-    });
+    }
 
     return true;
   }
@@ -57,7 +70,21 @@ export class PermissionsGuard implements CanActivate {
     return str;
   }
 
-  private async checkOwnership(resource : string , userId:number , resourceID:number){
-
+  private async checkOwnership(
+    resource: string,
+    userId: number,
+    resourceId: number,
+  ) {
+    if (resource === 'address') {
+      const address = await this.addressRepository.findOne({
+        where: { id: resourceId },
+        relations: { user: true },
+      });
+      if (!address) {
+        throw new NotFoundException('Address not found');
+      }
+      return address?.user.id === userId;
+    }
+    return false;
   }
 }
