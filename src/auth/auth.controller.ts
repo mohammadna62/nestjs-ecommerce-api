@@ -6,11 +6,12 @@ import {
   Param,
   Post,
   Res,
+  UseInterceptors,
 } from '@nestjs/common';
 import { AuthService } from './auth.service.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
-import type { Response } from 'express';
+
 import {
   ApiTags,
   ApiOperation,
@@ -25,6 +26,8 @@ import { CreatePermissionDto } from './dto/permission.dto.js';
 import { PermissionToRoleDto } from './dto/permission-to-role.dto.js';
 import { PermissionToUserDto } from './dto/permission-to-user.dto.js';
 import { Permissions } from './decorators/permissions.decorator.js';
+import { LoggingInterceptor } from '../interceptors/logging.interceptor.js';
+import { ResponseFormatInterceptor } from '../interceptors/response-formatter.interceptor.js';
 
 @ApiTags('Authentication Management')
 @Controller('auth')
@@ -48,18 +51,14 @@ export class AuthController {
     status: 400,
     description: 'Invalid input data or mobile number already exists',
   })
-  async register(@Body() registerDto: RegisterDto, @Res() res: Response) {
+  async register(@Body() registerDto: RegisterDto) {
     const register = await this.authService.register(
       registerDto.mobile,
       registerDto.password,
       registerDto.display_name,
     );
 
-    return res.status(HttpStatus.CREATED).json({
-      statusCode: HttpStatus.CREATED,
-      data: register,
-      message: 'New User created successfully',
-    });
+    return register;
   }
 
   @Post('login')
@@ -80,110 +79,70 @@ export class AuthController {
     status: 401,
     description: 'Invalid mobile number or password',
   })
-  async login(@Body() loginDto: LoginDto, @Res() res: Response) {
+  async login(@Body() loginDto: LoginDto) {
     const login = await this.authService.login(
       loginDto.mobile,
       loginDto.password,
     );
 
-    return res.status(HttpStatus.OK).json({
-      statusCode: HttpStatus.OK,
-      data: login,
-      message: 'User login successfully',
-    });
+    return login;
   }
 
   @Get('get-user-all-Permissions/:user_id')
   @Permissions('permission:read')
   @ApiBearerAuth()
-  async getUserAllPermission(
-    @Param('user_id') userId: number,
-    @Res() res: Response,
-  ) {
+  async getUserAllPermission(@Param('user_id') userId: number) {
     const permissions = await this.authService.getUserAllPermissions(userId);
 
-    return res.status(HttpStatus.OK).json({
-      statusCode: HttpStatus.OK,
-      data: permissions,
-      message: 'Permission list retrieved successfully',
-    });
+    return permissions;
   }
   @Post('role')
   @Permissions('role:create')
   @ApiBearerAuth()
-  async createRole(@Body() createRoleDto: RoleDto, @Res() res: Response) {
+  async createRole(@Body() createRoleDto: RoleDto) {
     const role = await this.authService.createRole(createRoleDto?.name);
-    return res.status(HttpStatus.CREATED).json({
-      statusCode: HttpStatus.CREATED,
-      data: role,
-      message: 'Role created successfully',
-    });
+    return role;
   }
 
   @Post('role/append-to-user')
   @Permissions('users:create')
   @ApiBearerAuth()
-  async addRoleToUser(@Body() roleToUser: RoleToUserDto, @Res() res: Response) {
+  async addRoleToUser(@Body() roleToUser: RoleToUserDto) {
     const role = await this.authService.addRoleToUser(
       roleToUser.userId,
       roleToUser.roleId,
     );
-    return res.status(HttpStatus.CREATED).json({
-      statusCode: HttpStatus.CREATED,
-      data: role,
-      message: 'Role created successfully',
-    });
+    return role;
   }
   @Post('role/remove-to-user')
   @Permissions('users:create')
   @ApiBearerAuth()
-  async removeRoleFromUser(
-    @Body() roleToUser: RoleToUserDto,
-    @Res() res: Response,
-  ) {
+  async removeRoleFromUser(@Body() roleToUser: RoleToUserDto) {
     const role = await this.authService.removeRoleFromUser(
       roleToUser.userId,
       roleToUser.roleId,
     );
-    return res.status(HttpStatus.OK).json({
-      statusCode: HttpStatus.OK,
-      data: role,
-      message: 'Role created successfully',
-    });
+    return role;
   }
   @Get('role/get-user-roles/:user_id')
   @Permissions('role:all')
   @ApiBearerAuth()
-  async getUserRoles(@Param('user_id') user_id: number, @Res() res: Response) {
+  async getUserRoles(@Param('user_id') user_id: number) {
     const role = await this.authService.getUserRoles(user_id);
-    return res.status(HttpStatus.OK).json({
-      statusCode: HttpStatus.OK,
-      data: role,
-      message: 'Role created successfully',
-    });
+    return role;
   }
 
   @Get('role/get-role-permissions/:role_id')
   @Permissions('role:all')
   @ApiBearerAuth()
-  async getRolePermission(
-    @Param('role_id') role_id: number,
-    @Res() res: Response,
-  ) {
+  async getRolePermission(@Param('role_id') role_id: number) {
     const role = await this.authService.getRolePermission(role_id);
-    return res.status(HttpStatus.OK).json({
-      statusCode: HttpStatus.OK,
-      data: role,
-      message: 'Role created successfully',
-    });
+    return role;
   }
   @Post('permission')
   @Permissions('permission:create')
   @ApiBearerAuth()
-  async createPermission(
-    @Body() createPermissionDto: CreatePermissionDto,
-    @Res() res: Response,
-  ) {
+  async createPermission(@Body() createPermissionDto: CreatePermissionDto) {
     const permissionNames = Array.isArray(createPermissionDto.name)
       ? createPermissionDto.name
       : [createPermissionDto.name];
@@ -192,78 +151,50 @@ export class AuthController {
       permissionNames.map((name) => this.authService.createPermission(name)),
     );
 
-    return res.status(HttpStatus.CREATED).json({
-      statusCode: HttpStatus.CREATED,
-      data: permissions,
-      message: 'Permission created successfully',
-    });
+    return permissions;
   }
   @Post('permission/append-to-role')
   @Permissions('permission:all')
   @ApiBearerAuth()
-  async addPermissionToRole(
-    @Body() permissionToRoleDto: PermissionToRoleDto,
-    @Res() res: Response,
-  ) {
+  async addPermissionToRole(@Body() permissionToRoleDto: PermissionToRoleDto) {
     const role = await this.authService.addPermissionToRole(
       permissionToRoleDto.permissionId,
       permissionToRoleDto.roleId,
     );
-    return res.status(HttpStatus.CREATED).json({
-      statusCode: HttpStatus.CREATED,
-      data: role,
-      message: 'Role created successfully',
-    });
+    return role;
   }
   @Post('permission/append-to-user')
   @Permissions('permission:all')
   @ApiBearerAuth()
-  async addPermissionToUser(
-    @Body() permissionToUserDto: PermissionToUserDto,
-    @Res() res: Response,
-  ) {
+  async addPermissionToUser(@Body() permissionToUserDto: PermissionToUserDto) {
     const role = await this.authService.addPermissionToUser(
       permissionToUserDto.userId,
       permissionToUserDto.permissionId,
     );
-    return res.status(HttpStatus.CREATED).json({
-      statusCode: HttpStatus.CREATED,
-      data: role,
-      message: 'Role created successfully',
-    });
+    return role;
   }
   @Post('permission/remove-from-role')
   @Permissions('permission:all')
   @ApiBearerAuth()
   async removePermissionFromRole(
     @Body() permissionFromRoleDto: PermissionToRoleDto,
-    @Res() res: Response,
   ) {
     const role = await this.authService.removePermissionFromRole(
       permissionFromRoleDto.roleId,
       permissionFromRoleDto.permissionId,
     );
-    return res.status(HttpStatus.OK).json({
-      statusCode: HttpStatus.OK,
-      data: role,
-      message: 'Role created successfully',
-    });
+    return role;
   }
   @Post('permission/remove-from-user')
   @Permissions('permission:all')
   @ApiBearerAuth()
   async removePermissionFromUser(
     @Body() permissionFromUserDto: PermissionToUserDto,
-    @Res() res: Response,
   ) {
     const role = await this.authService.removePermissionFromUser(
       permissionFromUserDto.userId,
       permissionFromUserDto.permissionId,
     );
-    return res.status(HttpStatus.OK).json({
-      statusCode: HttpStatus.OK,
-      data: role,
-      message: 'Role created successfully',
-    });
+    return role;
   }
 }

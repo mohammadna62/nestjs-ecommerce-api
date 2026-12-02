@@ -13,7 +13,7 @@ import {
 } from '@nestjs/common';
 import { CategoriesService } from './categories.service.js';
 import { CreateCategoryDto } from './dto/create-category.dto.js';
-import type { Response } from 'express';
+
 import {
   ApiTags,
   ApiOperation,
@@ -51,17 +51,10 @@ export class CategoriesController {
     status: 400,
     description: 'Invalid category data',
   })
-  async create(
-    @Body() createCategoryDto: CreateCategoryDto,
-    @Res() res: Response,
-  ) {
+  async create(@Body() createCategoryDto: CreateCategoryDto) {
     const category = await this.categoriesService.create(createCategoryDto);
 
-    return res.status(HttpStatus.CREATED).json({
-      statusCode: HttpStatus.CREATED,
-      data: category,
-      message: 'Category created successfully',
-    });
+    return category;
   }
 
   @Get()
@@ -92,15 +85,10 @@ export class CategoriesController {
     limit: number,
     @Query('page', new DefaultValuePipe(1), ParseIntPipe)
     page: number,
-    @Res() res: Response,
   ) {
     const categories = await this.categoriesService.findAll(limit, page);
 
-    return res.status(HttpStatus.OK).json({
-      statusCode: HttpStatus.OK,
-      data: categories,
-      message: 'Categories retrieved successfully',
-    });
+    return categories;
   }
 
   @Get(':id')
@@ -122,14 +110,10 @@ export class CategoriesController {
     status: 404,
     description: 'Category not found',
   })
-  async findOne(@Param('id') id: string, @Res() res: Response) {
+  async findOne(@Param('id') id: string) {
     const category = await this.categoriesService.findOne(+id);
 
-    return res.status(HttpStatus.OK).json({
-      statusCode: HttpStatus.OK,
-      data: category,
-      message: 'Category retrieved successfully',
-    });
+    return category;
   }
 
   @Delete(':id')
@@ -152,13 +136,9 @@ export class CategoriesController {
     status: 404,
     description: 'Category not found',
   })
-  async remove(@Param('id') id: string, @Res() res: Response) {
+  async remove(@Param('id') id: string) {
     await this.categoriesService.remove(+id);
 
-    return res.status(HttpStatus.OK).json({
-      statusCode: HttpStatus.OK,
-      data: null,
-      message: 'Category deleted successfully',
-    });
+    return null;
   }
 }

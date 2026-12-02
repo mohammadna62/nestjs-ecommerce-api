@@ -1,4 +1,3 @@
-
 import {
   Controller,
   Get,
@@ -15,8 +14,6 @@ import {
 import { TicketsService } from './tickets.service.js';
 import { CreateTicketDto } from './dto/create-ticket.dto.js';
 
-import type { Response } from 'express';
-
 import {
   ApiTags,
   ApiOperation,
@@ -27,14 +24,11 @@ import {
   ApiBearerAuth,
 } from '@nestjs/swagger';
 
-
 @ApiBearerAuth()
 @ApiTags('Tickets Management')
 @Controller('tickets')
 export class TicketsController {
-  constructor(
-    private readonly ticketsService: TicketsService,
-  ) {}
+  constructor(private readonly ticketsService: TicketsService) {}
 
   // Create a new ticket
   @Post()
@@ -54,19 +48,10 @@ export class TicketsController {
     status: HttpStatus.BAD_REQUEST,
     description: 'Invalid ticket data.',
   })
-  async create(
-    @Body() createTicketDto: CreateTicketDto,
-    @Res() res: Response,
-  ) {
-    const newTicket = await this.ticketsService.create(
-      createTicketDto,
-    );
+  async create(@Body() createTicketDto: CreateTicketDto) {
+    const newTicket = await this.ticketsService.create(createTicketDto);
 
-    return res.status(HttpStatus.CREATED).json({
-      statusCode: HttpStatus.CREATED,
-      data: newTicket,
-      message: 'Ticket created successfully',
-    });
+    return newTicket;
   }
 
   // Get all tickets with pagination
@@ -103,19 +88,10 @@ export class TicketsController {
 
     @Query('page', new DefaultValuePipe(1), ParseIntPipe)
     page: number,
-
-    @Res() res: Response,
   ) {
-    const tickets = await this.ticketsService.findAll(
-      limit,
-      page,
-    );
+    const tickets = await this.ticketsService.findAll(limit, page);
 
-    return res.status(HttpStatus.OK).json({
-      statusCode: HttpStatus.OK,
-      data: tickets,
-      message: 'Tickets retrieved successfully',
-    });
+    return tickets;
   }
 
   // Get a ticket by ID
@@ -138,16 +114,9 @@ export class TicketsController {
     status: HttpStatus.NOT_FOUND,
     description: 'Ticket not found.',
   })
-  async findOne(
-    @Param('id', ParseIntPipe) id: number,
-    @Res() res: Response,
-  ) {
+  async findOne(@Param('id', ParseIntPipe) id: number) {
     const ticket = await this.ticketsService.findOne(id);
 
-    return res.status(HttpStatus.OK).json({
-      statusCode: HttpStatus.OK,
-      data: ticket,
-      message: 'Ticket retrieved successfully',
-    });
+    return ticket;
   }
 }

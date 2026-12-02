@@ -13,7 +13,7 @@ import {
 import { AddressService } from './address.service.js';
 import { CreateAddressDto } from './dto/create-address.dto.js';
 import { UpdateAddressDto } from './dto/update-address.dto.js';
-import type { Response } from 'express';
+
 import {
   ApiTags,
   ApiOperation,
@@ -24,10 +24,10 @@ import {
 } from '@nestjs/swagger';
 import { Permissions } from '../auth/decorators/permissions.decorator.js';
 import { LoggingInterceptor } from '../interceptors/logging.interceptor.js';
+import { ResponseFormatInterceptor } from '../interceptors/response-formatter.interceptor.js';
 
 @ApiBearerAuth()
 @ApiTags('Address Management')
-@UseInterceptors(LoggingInterceptor)
 @Controller('address')
 export class AddressController {
   constructor(private readonly addressService: AddressService) {}
@@ -46,16 +46,9 @@ export class AddressController {
     status: 400,
     description: 'Invalid input data',
   })
-  async create(
-    @Body() createAddressDto: CreateAddressDto,
-    @Res() res: Response,
-  ) {
+  async create(@Body() createAddressDto: CreateAddressDto) {
     const address = await this.addressService.create(createAddressDto);
-    return res.status(HttpStatus.CREATED).json({
-      statusCode: HttpStatus.CREATED,
-      data: address,
-      message: 'Address created successfully',
-    });
+    return address;
   }
 
   @Get()
@@ -68,13 +61,9 @@ export class AddressController {
     status: 200,
     description: 'Addresses retrieved successfully',
   })
-  async findAll(@Res() res: Response) {
+  async findAll() {
     const addresses = await this.addressService.findAll();
-    return res.status(HttpStatus.OK).json({
-      statusCode: HttpStatus.OK,
-      data: addresses,
-      message: 'Address retrieved successfully',
-    });
+    return addresses;
   }
 
   @Get(':id')
@@ -96,13 +85,9 @@ export class AddressController {
     status: 404,
     description: 'Address not found',
   })
-  async findOne(@Param('id') id: string, @Res() res: Response) {
+  async findOne(@Param('id') id: string) {
     const address = await this.addressService.findOne(+id);
-    return res.status(HttpStatus.OK).json({
-      statusCode: HttpStatus.OK,
-      data: address,
-      message: 'Address retrieved successfully',
-    });
+    return address;
   }
 
   @Patch(':id')
@@ -132,14 +117,9 @@ export class AddressController {
   async update(
     @Param('id') id: string,
     @Body() updateAddressDto: UpdateAddressDto,
-    @Res() res: Response,
   ) {
     const address = await this.addressService.update(+id, updateAddressDto);
-    return res.status(HttpStatus.OK).json({
-      statusCode: HttpStatus.OK,
-      data: address,
-      message: 'Address updated successfully',
-    });
+    return address;
   }
 
   @Delete(':id')
@@ -162,12 +142,8 @@ export class AddressController {
     status: 404,
     description: 'Address not found',
   })
-  async remove(@Param('id') id: string, @Res() res: Response) {
+  async remove(@Param('id') id: string) {
     await this.addressService.remove(+id);
-    return res.status(HttpStatus.OK).json({
-      statusCode: HttpStatus.OK,
-      data: null,
-      message: 'Address deleted successfully',
-    });
+    return null;
   }
 }

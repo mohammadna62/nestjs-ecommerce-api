@@ -19,8 +19,6 @@ import { UpdateOrderDto } from './dto/update-order.dto.js';
 import { PaymentOrderDto } from './dto/payment-order.dto.js';
 import { VerifyPaymentDto } from './dto/verify-payment.dto.js';
 
-import type { Response } from 'express';
-
 import {
   ApiTags,
   ApiOperation,
@@ -56,14 +54,10 @@ export class OrdersController {
     status: 400,
     description: 'Invalid order data',
   })
-  async create(@Body() createOrderDto: CreateOrderDto, @Res() res: Response) {
+  async create(@Body() createOrderDto: CreateOrderDto) {
     const order = await this.ordersService.create(createOrderDto);
 
-    return res.status(HttpStatus.CREATED).json({
-      statusCode: HttpStatus.CREATED,
-      data: order,
-      message: 'Order created successfully',
-    });
+    return order;
   }
 
   @Get()
@@ -95,7 +89,6 @@ export class OrdersController {
     description: 'Invalid pagination parameters',
   })
   async findAll(
-    @Res() res: Response,
     @Query('limit', new DefaultValuePipe(10), ParseIntPipe)
     limit: number,
     @Query('page', new DefaultValuePipe(1), ParseIntPipe)
@@ -103,11 +96,7 @@ export class OrdersController {
   ) {
     const orders = await this.ordersService.findAll(limit, page);
 
-    return res.status(HttpStatus.OK).json({
-      statusCode: HttpStatus.OK,
-      data: orders,
-      message: 'Orders retrieved successfully',
-    });
+    return orders;
   }
 
   @Get(':id')
@@ -133,14 +122,10 @@ export class OrdersController {
     status: 404,
     description: 'Order not found',
   })
-  async findOne(@Param('id', ParseIntPipe) id: number, @Res() res: Response) {
+  async findOne(@Param('id', ParseIntPipe) id: number) {
     const order = await this.ordersService.findOne(id);
 
-    return res.status(HttpStatus.OK).json({
-      statusCode: HttpStatus.OK,
-      data: order,
-      message: 'Order retrieved successfully',
-    });
+    return order;
   }
 
   @Patch(':id')
@@ -220,22 +205,15 @@ export class OrdersController {
     status: 400,
     description: 'Invalid order ID or payment request',
   })
-  async startPayment(
-    @Body() paymentOrderDto: PaymentOrderDto,
-    @Res() res: Response,
-  ) {
+  async startPayment(@Body() paymentOrderDto: PaymentOrderDto) {
     const responsePayment = await this.ordersService.startPayment(
       paymentOrderDto.orderId,
     );
 
-    return res.status(HttpStatus.CREATED).json({
-      statusCode: HttpStatus.CREATED,
-      data: {
-        ...responsePayment,
-        payment_url: process.env.PAYMENT_URL + responsePayment.trackId,
-      },
-      message: 'Payment link created successfully',
-    });
+    return {
+      ...responsePayment,
+      payment_url: process.env.PAYMENT_URL + responsePayment.trackId,
+    };
   }
 
   @Post('verify-payment')
@@ -259,19 +237,12 @@ export class OrdersController {
     status: 404,
     description: 'Order or payment transaction not found',
   })
-  async verifyPayment(
-    @Body() verifyPaymentDto: VerifyPaymentDto,
-    @Res() res: Response,
-  ) {
+  async verifyPayment(@Body() verifyPaymentDto: VerifyPaymentDto) {
     const responsePayment = await this.ordersService.verifyPayment(
       verifyPaymentDto.trackId,
       verifyPaymentDto.orderId,
     );
 
-    return res.status(HttpStatus.OK).json({
-      statusCode: HttpStatus.OK,
-      data: responsePayment,
-      message: 'Transaction verified successfully',
-    });
+    return responsePayment;
   }
 }

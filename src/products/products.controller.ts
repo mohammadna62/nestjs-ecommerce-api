@@ -18,8 +18,6 @@ import { CreateProductDto } from './dto/create-product.dto.js';
 import { UpdateProductDto } from './dto/update-product.dto.js';
 import { BookmarkProductDto } from './dto/bookmark-product.dto.js';
 
-import type { Response } from 'express';
-
 import {
   ApiTags,
   ApiOperation,
@@ -58,16 +56,10 @@ export class ProductsController {
     status: HttpStatus.BAD_REQUEST,
     description: 'Invalid product data.',
   })
-  async create(
-    @Body() createProductDto: CreateProductDto,
-    @Res() res: Response,
-  ) {
+  async create(@Body() createProductDto: CreateProductDto) {
     const product = await this.productsService.create(createProductDto);
 
-    return res.status(HttpStatus.CREATED).json({
-      message: 'Product created successfully',
-      data: product,
-    });
+    return product;
   }
 
   // Get all products with pagination
@@ -104,15 +96,10 @@ export class ProductsController {
 
     @Query('page', new DefaultValuePipe(1), ParseIntPipe)
     page: number,
-
-    @Res() res: Response,
   ) {
     const products = await this.productsService.findAll(page, limit);
 
-    return res.status(HttpStatus.OK).json({
-      message: 'Products retrieved successfully',
-      data: products,
-    });
+    return products;
   }
 
   // Get a product by ID
@@ -135,13 +122,10 @@ export class ProductsController {
     status: HttpStatus.NOT_FOUND,
     description: 'Product not found.',
   })
-  async findOne(@Param('id', ParseIntPipe) id: number, @Res() res: Response) {
+  async findOne(@Param('id', ParseIntPipe) id: number) {
     const product = await this.productsService.findOne(id);
 
-    return res.status(HttpStatus.OK).json({
-      message: 'Product retrieved successfully',
-      data: product,
-    });
+    return product;
   }
 
   // Update a product
@@ -175,14 +159,10 @@ export class ProductsController {
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() updateProductDto: UpdateProductDto,
-    @Res() res: Response,
   ) {
     const product = await this.productsService.update(id, updateProductDto);
 
-    return res.status(HttpStatus.OK).json({
-      message: 'Product updated successfully',
-      data: product,
-    });
+    return product;
   }
 
   // Remove a product from the shopping basket
@@ -204,17 +184,12 @@ export class ProductsController {
     status: HttpStatus.NOT_FOUND,
     description: 'Product or user not found.',
   })
-  async removeItemFromBasket(
-    @Body() bookmarkProductDto: BookmarkProductDto,
-    @Res() res: Response,
-  ) {
+  async removeItemFromBasket(@Body() bookmarkProductDto: BookmarkProductDto) {
     const { user_id, product_id } = bookmarkProductDto;
 
     await this.productsService.removeProductFromBasket(user_id, product_id);
 
-    return res.status(HttpStatus.OK).json({
-      message: 'Product removed from basket successfully',
-    });
+    return null;
   }
 
   // Delete a product
@@ -238,12 +213,10 @@ export class ProductsController {
     status: HttpStatus.NOT_FOUND,
     description: 'Product not found.',
   })
-  async remove(@Param('id', ParseIntPipe) id: number, @Res() res: Response) {
+  async remove(@Param('id', ParseIntPipe) id: number) {
     await this.productsService.remove(id);
 
-    return res.status(HttpStatus.OK).json({
-      message: 'Product deleted successfully',
-    });
+    return null;
   }
 
   // Toggle bookmark for a product
@@ -263,10 +236,7 @@ export class ProductsController {
     status: HttpStatus.NOT_FOUND,
     description: 'User or product not found.',
   })
-  async bookmarkProduct(
-    @Body() bookmarkProductDto: BookmarkProductDto,
-    @Res() res: Response,
-  ) {
+  async bookmarkProduct(@Body() bookmarkProductDto: BookmarkProductDto) {
     const { user_id, product_id } = bookmarkProductDto;
 
     const result = await this.productsService.toggleBookmark(
@@ -274,12 +244,7 @@ export class ProductsController {
       product_id,
     );
 
-    return res.status(HttpStatus.OK).json({
-      message: result
-        ? 'Product bookmarked successfully'
-        : 'Product removed from bookmarks successfully',
-      data: result,
-    });
+    return result;
   }
 
   // Add a product to the shopping basket
@@ -299,10 +264,7 @@ export class ProductsController {
     status: HttpStatus.NOT_FOUND,
     description: 'Product or user not found.',
   })
-  async addItemToBasket(
-    @Body() bookmarkProductDto: BookmarkProductDto,
-    @Res() res: Response,
-  ) {
+  async addItemToBasket(@Body() bookmarkProductDto: BookmarkProductDto) {
     const { user_id, product_id } = bookmarkProductDto;
 
     const result = await this.productsService.addItemToBasket(
@@ -310,9 +272,6 @@ export class ProductsController {
       product_id,
     );
 
-    return res.status(HttpStatus.CREATED).json({
-      message: 'Product added to basket successfully',
-      data: result,
-    });
+    return result;
   }
 }

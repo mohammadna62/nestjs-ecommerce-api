@@ -17,8 +17,6 @@ import { UsersService } from './users.service.js';
 import { CreateUserDto } from './dto/create-user.dto.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
 
-import type { Response } from 'express';
-
 import Role from './enums/Role.js';
 
 import {
@@ -43,7 +41,7 @@ export class UsersController {
   // Create a new user
 
   @Post()
-  @Permissions('users:create')
+  @Permissions('user:create')
   @ApiOperation({
     summary: 'Create a new user',
     description: 'Registers a new user account.',
@@ -59,19 +57,15 @@ export class UsersController {
     status: HttpStatus.BAD_REQUEST,
     description: 'Invalid user information.',
   })
-  async create(@Body() createUserDto: CreateUserDto, @Res() res: Response) {
+  async create(@Body() createUserDto: CreateUserDto) {
     const newUser = await this.usersService.create(createUserDto);
 
-    return res.status(HttpStatus.CREATED).json({
-      statusCode: HttpStatus.CREATED,
-      data: newUser,
-      message: 'New user created successfully',
-    });
+    return newUser;
   }
 
   // Get all users with optional role filter and pagination
   @Get()
-  @Permissions('read:user')
+  @Permissions('user:read')
   @ApiOperation({
     summary: 'Get all users',
     description:
@@ -113,22 +107,16 @@ export class UsersController {
 
     @Query('page', new DefaultValuePipe(1), ParseIntPipe)
     page: number,
-
-    @Res() res: Response,
   ) {
     const users = await this.usersService.findAll(role, limit, page);
 
-    return res.status(HttpStatus.OK).json({
-      statusCode: HttpStatus.OK,
-      data: users,
-      message: 'User data retrieved successfully',
-    });
+    return users;
   }
 
   // Get a user by ID
 
   @Get(':id')
-  @Permissions('read:user')
+  @Permissions('user:read')
   @ApiOperation({
     summary: 'Get a user by ID',
     description: 'Returns details of a specific user.',
@@ -151,20 +139,16 @@ export class UsersController {
     status: HttpStatus.NOT_FOUND,
     description: 'User not found.',
   })
-  async findOne(@Param('id', ParseIntPipe) id: number, @Res() res: Response) {
+  async findOne(@Param('id', ParseIntPipe) id: number) {
     const user = await this.usersService.findOne(id);
 
-    return res.status(HttpStatus.OK).json({
-      statusCode: HttpStatus.OK,
-      data: user,
-      message: 'User retrieved successfully',
-    });
+    return user;
   }
 
   // Update a user
 
   @Patch(':id')
-  @Permissions('users:create')
+  @Permissions('user:create')
   @ApiOperation({
     summary: 'Update a user',
     description: 'Updates user information.',
@@ -193,21 +177,16 @@ export class UsersController {
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() updateUserDto: UpdateUserDto,
-    @Res() res: Response,
   ) {
     const user = await this.usersService.update(id, updateUserDto);
 
-    return res.status(HttpStatus.OK).json({
-      statusCode: HttpStatus.OK,
-      data: user,
-      message: 'User updated successfully',
-    });
+    return user;
   }
 
   // Delete a user
 
   @Delete(':id')
-  @Permissions('users:create')
+  @Permissions('user:create')
   @ApiOperation({
     summary: 'Delete a user',
     description: 'Deletes a user account.',
@@ -230,13 +209,9 @@ export class UsersController {
     status: HttpStatus.NOT_FOUND,
     description: 'User not found.',
   })
-  async remove(@Param('id', ParseIntPipe) id: number, @Res() res: Response) {
+  async remove(@Param('id', ParseIntPipe) id: number) {
     await this.usersService.remove(id);
 
-    return res.status(HttpStatus.OK).json({
-      statusCode: HttpStatus.OK,
-      data: null,
-      message: 'User deleted successfully',
-    });
+    return null;
   }
 }
