@@ -19,6 +19,12 @@ export class SeederService implements OnApplicationBootstrap {
   async seedPermissionAndRole() {
     //Step 1 Create permissions
     const permissions = [
+      // Auth Permission
+      "permission:read",
+      "role:create",
+      "role:all",
+      'permission:create',
+      'permission:all',
       // User Permission
       'user:create',
       'user:read',
@@ -29,6 +35,10 @@ export class SeederService implements OnApplicationBootstrap {
       'address:create',
       'address:read',
       'address:delete',
+      "address:all",
+      //Category Permission
+      'category:create',
+      
       // Product Permission
       'product:create',
       'product:read',

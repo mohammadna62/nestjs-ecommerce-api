@@ -8,6 +8,7 @@ import {
   Delete,
   HttpStatus,
   Res,
+  UseInterceptors,
 } from '@nestjs/common';
 import { AddressService } from './address.service.js';
 import { CreateAddressDto } from './dto/create-address.dto.js';
@@ -22,9 +23,11 @@ import {
   ApiBearerAuth,
 } from '@nestjs/swagger';
 import { Permissions } from '../auth/decorators/permissions.decorator.js';
+import { LoggingInterceptor } from '../interceptors/logging.interceptor.js';
 
 @ApiBearerAuth()
 @ApiTags('Address Management')
+@UseInterceptors(LoggingInterceptor)
 @Controller('address')
 export class AddressController {
   constructor(private readonly addressService: AddressService) {}
@@ -56,6 +59,7 @@ export class AddressController {
   }
 
   @Get()
+  @Permissions('address:all')
   @ApiOperation({
     summary: 'Retrieve all addresses',
     description: 'Returns a list of all registered addresses.',
