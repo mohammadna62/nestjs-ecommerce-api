@@ -6,9 +6,6 @@ import {
   Patch,
   Param,
   Delete,
-  HttpStatus,
-  Res,
-  UseInterceptors,
 } from '@nestjs/common';
 import { AddressService } from './address.service.js';
 import { CreateAddressDto } from './dto/create-address.dto.js';
@@ -23,8 +20,6 @@ import {
   ApiBearerAuth,
 } from '@nestjs/swagger';
 import { Permissions } from '../auth/decorators/permissions.decorator.js';
-import { LoggingInterceptor } from '../interceptors/logging.interceptor.js';
-import { ResponseFormatInterceptor } from '../interceptors/response-formatter.interceptor.js';
 
 @ApiBearerAuth()
 @ApiTags('Address Management')

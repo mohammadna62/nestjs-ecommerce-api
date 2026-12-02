@@ -6,7 +6,6 @@ import {
   Patch,
   Param,
   Delete,
-  Res,
   HttpStatus,
   Query,
   DefaultValuePipe,
