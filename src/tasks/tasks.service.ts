@@ -7,7 +7,7 @@ export class TasksService {
   constructor(private readonly cleanUp: CleanupJob) {}
    
 
-  @Cron(CronExpression.EVERY_5_MINUTES)
+  @Cron(CronExpression.EVERY_10_HOURS)
   cleanData() {
     this.cleanUp.cleanData();
   }
