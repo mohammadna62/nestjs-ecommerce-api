@@ -23,6 +23,8 @@ import { RolesGuard } from './auth/guards/roles.guard.js';
 import { SeederModule } from './seeder/seeder.module.js';
 import { LoggingInterceptor } from './interceptors/logging.interceptor.js';
 import { ResponseFormatInterceptor } from './interceptors/response-formatter.interceptor.js';
+import { ScheduleModule } from '@nestjs/Schedule';
+import { TasksModule } from './tasks/tasks.module.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -33,6 +35,8 @@ const __dirname = dirname(__filename);
     ConfigModule.forRoot({
       isGlobal: true,
     }),
+    //* Task scheduling
+    ScheduleModule.forRoot(),
     //*DB connection
     TypeOrmModule.forRoot({
       type: 'mysql',
@@ -54,6 +58,7 @@ const __dirname = dirname(__filename);
     OrdersModule,
     IpTrackerModule,
     SeederModule,
+    TasksModule,
   ],
   controllers: [AppController],
   providers: [
