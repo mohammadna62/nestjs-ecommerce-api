@@ -23,7 +23,7 @@ export class ResponseFormatInterceptor implements NestInterceptor {
           statusCode: response.statusCode,
           data,
           message: 'Action completed successfully',
-          timestamp: new Date(),
+          timestamp: new Date().toString(),
         };
       }),
     );
