@@ -23,7 +23,7 @@ import { RolesGuard } from './auth/guards/roles.guard.js';
 import { SeederModule } from './seeder/seeder.module.js';
 import { LoggingInterceptor } from './interceptors/logging.interceptor.js';
 import { ResponseFormatInterceptor } from './interceptors/response-formatter.interceptor.js';
-import { ScheduleModule } from '@nestjs/Schedule';
+import { ScheduleModule } from '@nestjs/schedule';
 import { TasksModule } from './tasks/tasks.module.js';
 
 const __filename = fileURLToPath(import.meta.url);

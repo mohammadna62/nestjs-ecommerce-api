@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
-export class CleanJob {
-  cleanOtpFromDataBase() {}
+export class CleanupJob {
+  cleanData() {
+    console.log('cleaning ....');
+  }
 }
