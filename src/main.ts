@@ -2,13 +2,13 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
 import { ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import { HttpExceptionFilter } from './excptions/http.excption.js';
+import { GlobalExceptionFilter } from './exceptions/global.filter.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
   app.useGlobalPipes(new ValidationPipe());
-  app.useGlobalFilters(new HttpExceptionFilter)
+  app.useGlobalFilters(new GlobalExceptionFilter)
   //* Swagger Config
   const config = new DocumentBuilder()
     .setTitle('E-Commerce Backend API – NestJS & TypeScript')
