@@ -19,9 +19,9 @@ export class CleanupJob {
         isDeleteRecord = true;
         deletedRecord += record.id + ', ';
         await this.ipRepository.delete({ id: record.id });
-        console.log(new Date());
       }
     }
-    if(isDeleteRecord) console.log(`records: ${deletedRecord} deleted successfully✅❌`)
+    if (isDeleteRecord)
+      console.log(`records: ${deletedRecord} deleted successfully✅❌`);
   }
 }

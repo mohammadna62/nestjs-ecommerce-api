@@ -25,6 +25,8 @@ import { LoggingInterceptor } from './interceptors/logging.interceptor.js';
 import { ResponseFormatInterceptor } from './interceptors/response-formatter.interceptor.js';
 import { ScheduleModule } from '@nestjs/schedule';
 import { TasksModule } from './tasks/tasks.module.js';
+import { BullModule } from '@nestjs/bull';
+import { SmsModule } from './sms/sms.module.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -48,6 +50,14 @@ const __dirname = dirname(__filename);
       entities: [join(__dirname, '/**/entities/*.entity{.ts,.js}')],
       synchronize: true,
     }),
+    //* Bull
+    BullModule.forRoot({
+      redis:{
+        host:'localhost',
+        port:6379
+      }
+
+    }),
     //* Modules
     UsersModule,
     AuthModule,
@@ -59,6 +69,7 @@ const __dirname = dirname(__filename);
     IpTrackerModule,
     SeederModule,
     TasksModule,
+    SmsModule,
   ],
   controllers: [AppController],
   providers: [
