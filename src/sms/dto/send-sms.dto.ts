@@ -9,7 +9,7 @@ export class sendSmsDto {
   })
   @IsArray({ message: 'The phone numbers must be array ' })
   mobile: string[];
-  @ApiProperty({ example: 'Hello, this is a test SMS', description: 'Text' })
+  @ApiProperty({ example: 'Hello, this is a test sms', description: 'Text' })
   @IsString({ message: 'The sms must be string' })
   @IsNotEmpty({ message: 'SMS can not be empty' })
   message: string;

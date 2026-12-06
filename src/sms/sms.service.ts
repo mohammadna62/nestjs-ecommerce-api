@@ -8,20 +8,22 @@ export class SmsService {
     @InjectQueue('sms-queue')
     private smsQueue: Queue,
   ) {}
-  async sendSms(mobile: string[], message: string) {
-    this.smsQueue.add(
-      'send-sms',
-      {
-        mobile,
-        message,
-      },
-      {
-        attempts: 3,
-        backoff: 5000,
-        delay: 10000,
-        removeOnComplete: true,
-        removeOnFail: false,
-      },
-    );
+  async sendSms(mobiles: string[], message: string) {
+    mobiles.forEach((mobile, index) => {
+      this.smsQueue.add(
+        'send-sms',
+        {
+          mobile,
+          message,
+        },
+        {
+          attempts: 3,
+          backoff: 5000,
+          delay: (index + 1) * 10000,
+          removeOnComplete: true,
+          removeOnFail: false,
+        },
+      );
+    });
   }
 }
