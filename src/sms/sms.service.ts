@@ -8,12 +8,12 @@ export class SmsService {
     @InjectQueue('sms-queue')
     private smsQueue: Queue,
   ) {}
-  async sendMultiSms(number: string, text: string) {
+  async sendSms(mobile: string[], message: string) {
     this.smsQueue.add(
       'send-sms',
       {
-        number,
-        text,
+        mobile,
+        message,
       },
       {
         attempts: 3,
