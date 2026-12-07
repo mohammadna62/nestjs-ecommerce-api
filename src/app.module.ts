@@ -28,6 +28,7 @@ import { TasksModule } from './tasks/tasks.module.js';
 import { BullModule } from '@nestjs/bull';
 import { SmsModule } from './sms/sms.module.js';
 import {EventEmitterModule} from '@nestjs/event-emitter'
+import { WeathersModule } from './weathers/weathers.module.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -73,6 +74,7 @@ const __dirname = dirname(__filename);
     SeederModule,
     TasksModule,
     SmsModule,
+    WeathersModule,
   ],
   controllers: [AppController],
   providers: [
