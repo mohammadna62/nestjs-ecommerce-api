@@ -8,6 +8,8 @@ import { UsersModule } from '../users/users.module.js';
 import { AddressModule } from '../address/address.module.js';
 import { ProductsModule } from '../products/products.module.js';
 import { HttpModule } from '@nestjs/axios';
+import { factorListener } from './listeners/factor.listener.js';
+import { smsListener } from '../sms/listeners/sms.listener.js';
 
 @Module({
   imports: [
@@ -18,7 +20,7 @@ import { HttpModule } from '@nestjs/axios';
     HttpModule,
   ],
   controllers: [OrdersController],
-  providers: [OrdersService],
+  providers: [OrdersService, factorListener, smsListener],
   exports: [OrdersService],
 })
 export class OrdersModule {}

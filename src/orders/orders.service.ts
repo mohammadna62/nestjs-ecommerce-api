@@ -83,9 +83,12 @@ export class OrdersService {
         throw new NotFoundException(`Order with ID:${saveOrder.id} not found`);
       }
       //  Create Factor
-      console.log("emit factor.create ");
-      
       this.eventEmitter.emit('factor.create', orderCompleteData)
+      // Send message
+      this.eventEmitter.emit('sms.send',{
+        message: `Hello! the order with number ${orderCompleteData.id} created successfully `,
+        mobile: user.mobile
+      })
       return orderCompleteData;
     } catch (error) {
       if (error instanceof HttpException) {
