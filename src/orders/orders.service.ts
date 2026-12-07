@@ -17,6 +17,7 @@ import { ProductsService } from '../products/products.service.js';
 import { HttpService } from '@nestjs/axios';
 import { AxiosRequestConfig } from 'axios';
 import { firstValueFrom, lastValueFrom } from 'rxjs';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 
 @Injectable()
 export class OrdersService {
@@ -29,6 +30,7 @@ export class OrdersService {
     private readonly addressService: AddressService,
     private readonly productService: ProductsService,
     private readonly httpService: HttpService,
+    private eventEmitter : EventEmitter2
   ) {}
 
   async create(createOrderDto: CreateOrderDto): Promise<Order> {
@@ -80,7 +82,10 @@ export class OrdersService {
       if (!orderCompleteData) {
         throw new NotFoundException(`Order with ID:${saveOrder.id} not found`);
       }
-
+      //  Create Factor
+      console.log("emit factor.create ");
+      
+      this.eventEmitter.emit('factor.create', orderCompleteData)
       return orderCompleteData;
     } catch (error) {
       if (error instanceof HttpException) {

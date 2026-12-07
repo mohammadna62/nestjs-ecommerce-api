@@ -27,6 +27,7 @@ import { ScheduleModule } from '@nestjs/schedule';
 import { TasksModule } from './tasks/tasks.module.js';
 import { BullModule } from '@nestjs/bull';
 import { SmsModule } from './sms/sms.module.js';
+import {EventEmitterModule} from '@nestjs/event-emitter'
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -37,6 +38,8 @@ const __dirname = dirname(__filename);
     ConfigModule.forRoot({
       isGlobal: true,
     }),
+    //* Event Handler 
+    EventEmitterModule.forRoot(),
     //* Task scheduling
     ScheduleModule.forRoot(),
     //*DB connection
