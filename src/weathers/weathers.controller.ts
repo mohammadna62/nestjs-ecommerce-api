@@ -1,7 +1,4 @@
-import {
-  Controller,
-  Get,
-} from '@nestjs/common';
+import { Controller, Get, Query } from '@nestjs/common';
 import { WeathersService } from './weathers.service.js';
 import { Public } from '../auth/decorators/public.decorator.js';
 
@@ -11,7 +8,7 @@ export class WeathersController {
   constructor(private readonly weathersService: WeathersService) {}
 
   @Get()
-  create() {
-    return this.weathersService.getWeather('tehran');
+  create(@Query('city') city: string) {
+    return this.weathersService.getWeather(city);
   }
 }
