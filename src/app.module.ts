@@ -32,6 +32,8 @@ import { WeathersModule } from './weathers/weathers.module.js';
 import { CacheModule } from '@nestjs/cache-manager';
 import { ConfigService } from '@nestjs/config';
 import { createKeyv } from '@keyv/redis';
+import { RedisService } from './redis/redis.service.js';
+import { RedisModule } from './redis/redis.module.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -90,6 +92,7 @@ const __dirname = dirname(__filename);
     TasksModule,
     SmsModule,
     WeathersModule,
+    RedisModule,
   ],
   controllers: [AppController],
   providers: [
