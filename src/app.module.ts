@@ -27,8 +27,11 @@ import { ScheduleModule } from '@nestjs/schedule';
 import { TasksModule } from './tasks/tasks.module.js';
 import { BullModule } from '@nestjs/bull';
 import { SmsModule } from './sms/sms.module.js';
-import {EventEmitterModule} from '@nestjs/event-emitter'
+import { EventEmitterModule } from '@nestjs/event-emitter';
 import { WeathersModule } from './weathers/weathers.module.js';
+import { CacheModule } from '@nestjs/cache-manager';
+import { ConfigService } from '@nestjs/config';
+import { createKeyv } from '@keyv/redis';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -39,7 +42,20 @@ const __dirname = dirname(__filename);
     ConfigModule.forRoot({
       isGlobal: true,
     }),
-    //* Event Handler 
+    // Redis Connection
+    CacheModule.registerAsync({
+      isGlobal: true,
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => ({
+        stores: [
+          createKeyv(
+            configService.get<string>('REDIS_URL') ?? 'redis://localhost:6379',
+          ),
+        ],
+        ttl: 3600000,
+      }),
+    }),
+    //* Event Handler
     EventEmitterModule.forRoot(),
     //* Task scheduling
     ScheduleModule.forRoot(),
@@ -56,14 +72,13 @@ const __dirname = dirname(__filename);
     }),
     //* Bull
     BullModule.forRoot({
-      redis:{
-        host:'localhost',
-        port:6379
-      }
-
+      redis: {
+        host: 'localhost',
+        port: 6379,
+      },
     }),
+
     //* Modules
-    UsersModule,
     AuthModule,
     AddressModule,
     TicketsModule,
