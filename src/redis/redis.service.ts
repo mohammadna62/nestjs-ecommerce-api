@@ -1,5 +1,5 @@
 import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
-import {Redis} from 'ioredis';
+import { Redis } from 'ioredis';
 
 @Injectable()
 export class RedisService implements OnModuleInit, OnModuleDestroy {
@@ -18,13 +18,18 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
       console.log('Redis Error❌: ', err);
     });
   }
-   
-  async set(key:string , value : string , ttl?:number){
-    if(ttl)this.client.set(key , value , 'EX', ttl)
-        else this.client.set(key , value)
 
+  async set(key: string, value: string, ttl?: number) {
+    if (ttl) this.client.set(key, value, 'EX', ttl);
+    else this.client.set(key, value);
+  }
+  async get(key: string) {
+    return this.client.get(key);
   }
 
+  async delete(key: string) {
+    await this.client.del(key);
+  }
 
   onModuleDestroy() {
     this.client.quit();
