@@ -1,10 +1,16 @@
-import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+
+import {
+  Injectable,
+  OnModuleDestroy,
+  OnModuleInit,
+} from '@nestjs/common';
 import { Redis } from 'ioredis';
 
 @Injectable()
 export class RedisService implements OnModuleInit, OnModuleDestroy {
   private client: Redis;
 
+  // Initialize Redis connection when the module starts
   onModuleInit() {
     this.client = new Redis({
       host: 'localhost',
@@ -12,26 +18,46 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
     });
 
     this.client.on('connect', () => {
-      console.log('Connected to redis✅');
+      console.log('Connected to Redis ✅');
     });
+
     this.client.on('error', (err) => {
-      console.log('Redis Error❌: ', err);
+      console.log('Redis Error ❌:', err);
     });
   }
 
+  // Store a value with an optional expiration time in seconds
   async set(key: string, value: string, ttl?: number) {
-    if (ttl) this.client.set(key, value, 'EX', ttl);
-    else this.client.set(key, value);
+    if (ttl) {
+      return await this.client.set(key, value, 'EX', ttl);
+    }
+
+    return await this.client.set(key, value);
   }
+
+  // Retrieve a value by its key
   async get(key: string) {
-    return this.client.get(key);
+    return await this.client.get(key);
   }
 
+  // Delete a single key from Redis
   async delete(key: string) {
-    await this.client.del(key);
+    return await this.client.del(key);
   }
 
-  onModuleDestroy() {
-    this.client.quit();
+  // Delete all keys matching the specified pattern
+  async deleteByPattern(pattern: string) {
+    const keys = await this.client.keys(pattern);
+
+    if (keys.length > 0) {
+      return await this.client.del(...keys);
+    }
+
+    return 0;
+  }
+
+  // Close Redis connection when the module is destroyed
+  async onModuleDestroy() {
+    await this.client.quit();
   }
 }
