@@ -1,13 +1,14 @@
+
 import {
   Body,
   Controller,
   Get,
   HttpStatus,
   Param,
+  ParseIntPipe,
   Post,
-  Res,
-  UseInterceptors,
 } from '@nestjs/common';
+
 import { AuthService } from './auth.service.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
@@ -19,6 +20,7 @@ import {
   ApiResponse,
   ApiBearerAuth,
 } from '@nestjs/swagger';
+
 import { Public } from './decorators/public.decorator.js';
 import { RoleDto } from './dto/role.dto.js';
 import { RoleToUserDto } from './dto/role-to-user.dto.js';
@@ -26,13 +28,12 @@ import { CreatePermissionDto } from './dto/permission.dto.js';
 import { PermissionToRoleDto } from './dto/permission-to-role.dto.js';
 import { PermissionToUserDto } from './dto/permission-to-user.dto.js';
 import { Permissions } from './decorators/permissions.decorator.js';
-import { LoggingInterceptor } from '../interceptors/logging.interceptor.js';
-import { ResponseFormatInterceptor } from '../interceptors/response-formatter.interceptor.js';
 
 @ApiTags('Authentication Management')
 @Controller('auth')
 export class AuthController {
   constructor(private authService: AuthService) {}
+
   @Post('register')
   @Public()
   @ApiOperation({
@@ -91,11 +92,14 @@ export class AuthController {
   @Get('get-user-all-Permissions/:user_id')
   @Permissions('permission:read')
   @ApiBearerAuth()
-  async getUserAllPermission(@Param('user_id') userId: number) {
+  async getUserAllPermission(
+    @Param('user_id', ParseIntPipe) userId: number,
+  ) {
     const permissions = await this.authService.getUserAllPermissions(userId);
 
     return permissions;
   }
+
   @Post('role')
   @Permissions('role:create')
   @ApiBearerAuth()
@@ -105,7 +109,7 @@ export class AuthController {
   }
 
   @Post('role/append-to-user')
-  @Permissions('users:create')
+  @Permissions('user:create')
   @ApiBearerAuth()
   async addRoleToUser(@Body() roleToUser: RoleToUserDto) {
     const role = await this.authService.addRoleToUser(
@@ -114,8 +118,9 @@ export class AuthController {
     );
     return role;
   }
+
   @Post('role/remove-to-user')
-  @Permissions('users:create')
+  @Permissions('user:create')
   @ApiBearerAuth()
   async removeRoleFromUser(@Body() roleToUser: RoleToUserDto) {
     const role = await this.authService.removeRoleFromUser(
@@ -124,10 +129,13 @@ export class AuthController {
     );
     return role;
   }
+
   @Get('role/get-user-roles/:user_id')
   @Permissions('role:all')
   @ApiBearerAuth()
-  async getUserRoles(@Param('user_id') user_id: number) {
+  async getUserRoles(
+    @Param('user_id', ParseIntPipe) user_id: number,
+  ) {
     const role = await this.authService.getUserRoles(user_id);
     return role;
   }
@@ -135,10 +143,13 @@ export class AuthController {
   @Get('role/get-role-permissions/:role_id')
   @Permissions('role:all')
   @ApiBearerAuth()
-  async getRolePermission(@Param('role_id') role_id: number) {
+  async getRolePermission(
+    @Param('role_id', ParseIntPipe) role_id: number,
+  ) {
     const role = await this.authService.getRolePermission(role_id);
     return role;
   }
+
   @Post('permission')
   @Permissions('permission:create')
   @ApiBearerAuth()
@@ -153,6 +164,7 @@ export class AuthController {
 
     return permissions;
   }
+
   @Post('permission/append-to-role')
   @Permissions('permission:all')
   @ApiBearerAuth()
@@ -163,6 +175,7 @@ export class AuthController {
     );
     return role;
   }
+
   @Post('permission/append-to-user')
   @Permissions('permission:all')
   @ApiBearerAuth()
@@ -173,6 +186,7 @@ export class AuthController {
     );
     return role;
   }
+
   @Post('permission/remove-from-role')
   @Permissions('permission:all')
   @ApiBearerAuth()
@@ -185,6 +199,7 @@ export class AuthController {
     );
     return role;
   }
+
   @Post('permission/remove-from-user')
   @Permissions('permission:all')
   @ApiBearerAuth()
