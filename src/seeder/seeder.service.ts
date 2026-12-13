@@ -20,30 +20,36 @@ export class SeederService implements OnApplicationBootstrap {
     //Step 1 Create permissions
     const permissions = [
       // Auth Permission
-      "permission:read",
-      "role:create",
-      "role:all",
+      'permission:read',
       'permission:create',
       'permission:all',
+      'role:create',
+      'role:all',
+
       // User Permission
       'user:create',
       'user:read',
       'user:edit',
       'user:delete',
       'user:report',
+
       // Address Permission
       'address:create',
       'address:read',
       'address:delete',
-      "address:all",
-      //Category Permission
+      'address:all',
+
+      // Category Permission
       'category:create',
-      
+      'category:read',
+      'category:update',
+      'category:delete',
+
       // Product Permission
       'product:create',
       'product:read',
+      'product:update',
       'product:delete',
-      'product:edit',
     ];
     for (const perName of permissions) {
       let permission = await this.permissionRepository.findOne({

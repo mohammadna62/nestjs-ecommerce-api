@@ -1,3 +1,4 @@
+
 import {
   Controller,
   Get,
@@ -31,7 +32,6 @@ import { Roles } from '../auth/decorators/roles.decorator.js';
 import Role from '../users/enums/Role.js';
 import { Permissions } from '../auth/decorators/permissions.decorator.js';
 
-@Permissions('product:create')
 @ApiBearerAuth()
 @ApiTags('Product Management')
 @Controller('products')
@@ -41,6 +41,7 @@ export class ProductsController {
   // Create a new product
   @Post()
   @Roles(Role.admin, Role.Moderator)
+  @Permissions('product:create')
   @ApiOperation({
     summary: 'Create a new product',
     description: 'Creates a new product in the store.',
@@ -131,6 +132,7 @@ export class ProductsController {
   // Update a product
   @Patch(':id')
   @Roles(Role.admin, Role.Moderator)
+  @Permissions('product:update')
   @ApiOperation({
     summary: 'Update a product',
     description: 'Updates the information of an existing product.',
@@ -195,6 +197,7 @@ export class ProductsController {
   // Delete a product
   @Delete(':id')
   @Roles(Role.admin, Role.Moderator)
+  @Permissions('product:delete')
   @ApiOperation({
     summary: 'Delete a product',
     description: 'Deletes a product from the store.',
