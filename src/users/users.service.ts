@@ -1,7 +1,9 @@
+
 import {
   BadRequestException,
   Injectable,
   NotFoundException,
+  HttpException,
 } from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
@@ -11,7 +13,6 @@ import { InjectRepository } from '@nestjs/typeorm';
 import Role from './enums/Role.js';
 import { Role as RoleEntity } from '../auth/entities/role.entity.js';
 import { Permission as PermissionEntity } from '../auth/entities/permission.entity.js';
-import { HttpException } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 
 @Injectable()
@@ -20,6 +21,13 @@ export class UsersService {
     @InjectRepository(User)
     private readonly UserRepository: Repository<User>,
   ) {}
+
+  // Remove password from user response
+  private sanitizeUser(user: User) {
+    const { password, ...safeUser } = user;
+    return safeUser;
+  }
+
   async create(createUserDto: CreateUserDto): Promise<User> {
     try {
       const alreadyUser = await this.findOneByMobile(
@@ -36,7 +44,8 @@ export class UsersService {
           role: createUserDto.role,
         });
 
-        return await this.UserRepository.save(newUser);
+        const savedUser = await this.UserRepository.save(newUser);
+        return this.sanitizeUser(savedUser) as User;
       } else {
         throw new BadRequestException(
           'User with this mobile number already existed',
@@ -56,7 +65,8 @@ export class UsersService {
       }
       query.skip((page - 1) * limit).take(limit);
 
-      return await query.getMany();
+      const users = await query.getMany();
+      return users.map((user) => this.sanitizeUser(user));
     } catch (error) {
       throw new BadRequestException('Error retrieving data');
     }
@@ -82,7 +92,7 @@ export class UsersService {
       throw new BadRequestException('Error retrieving user');
     }
   }
- 
+
   async findOne(id: number): Promise<User> {
     try {
       const user = await this.UserRepository.findOneBy({ id });
@@ -90,11 +100,12 @@ export class UsersService {
         throw new BadRequestException('User not found');
       }
 
-      return user;
+      return this.sanitizeUser(user) as User;
     } catch (error) {
       throw new BadRequestException('Error retrieving user');
     }
   }
+
   async findOneByMobile(mobile: string, checkExist: boolean = false) {
     const user = await this.UserRepository.findOneBy({ mobile });
 
@@ -104,6 +115,7 @@ export class UsersService {
 
     return user;
   }
+
   async update(id: number, updateUserDto: UpdateUserDto) {
     try {
       const user = await this.findOne(id);
@@ -146,7 +158,9 @@ export class UsersService {
         throw new NotFoundException('User not found');
       }
       user.basket_items.push(product);
-      return await this.UserRepository.save(user);
+
+      const updatedUser = await this.UserRepository.save(user);
+      return this.sanitizeUser(updatedUser) as User;
     } catch (error) {
       if (error instanceof NotFoundException) {
         throw error;
@@ -154,6 +168,7 @@ export class UsersService {
       throw new BadRequestException('Error adding data');
     }
   }
+
   async removeProductFromBasket(userId: number, product: any) {
     try {
       const user = await this.UserRepository.findOne({
@@ -172,7 +187,8 @@ export class UsersService {
 
       user.basket_items.splice(productIndex, 1);
 
-      return await this.UserRepository.save(user);
+      const updatedUser = await this.UserRepository.save(user);
+      return this.sanitizeUser(updatedUser) as User;
     } catch (error) {
       if (error instanceof NotFoundException) {
         throw error;
@@ -180,7 +196,8 @@ export class UsersService {
       throw new BadRequestException('Error adding data');
     }
   }
-   async addRole(userId: number, role: RoleEntity) {
+
+  async addRole(userId: number, role: RoleEntity) {
     const user = await this.UserRepository.findOne({
       where: { id: userId },
       relations: { roles: true },
@@ -190,9 +207,11 @@ export class UsersService {
     }
     user?.roles.push(role);
 
-    return this.UserRepository.save(user);
+    const updatedUser = await this.UserRepository.save(user);
+    return this.sanitizeUser(updatedUser);
   }
-   async addPermission(userId: number, permission: PermissionEntity) {
+
+  async addPermission(userId: number, permission: PermissionEntity) {
     const user = await this.UserRepository.findOne({
       where: { id: userId },
       relations: { permissions: true },
@@ -202,9 +221,11 @@ export class UsersService {
     }
     user?.permissions.push(permission);
 
-    return this.UserRepository.save(user);
+    const updatedUser = await this.UserRepository.save(user);
+    return this.sanitizeUser(updatedUser);
   }
-  async removeRole(userId: number, roleId:number) {
+
+  async removeRole(userId: number, roleId: number) {
     const user = await this.UserRepository.findOne({
       where: { id: userId },
       relations: { roles: true },
@@ -212,11 +233,13 @@ export class UsersService {
     if (!user) {
       throw new NotFoundException('User not found');
     }
-    user.roles = user.roles.filter(ro =>ro.id !== roleId)
+    user.roles = user.roles.filter((ro) => ro.id !== roleId);
 
-    return this.UserRepository.save(user);
+    const updatedUser = await this.UserRepository.save(user);
+    return this.sanitizeUser(updatedUser);
   }
-    async removePermission(userId: number, permissionId:number) {
+
+  async removePermission(userId: number, permissionId: number) {
     const user = await this.UserRepository.findOne({
       where: { id: userId },
       relations: { permissions: true },
@@ -224,9 +247,11 @@ export class UsersService {
     if (!user) {
       throw new NotFoundException('User not found');
     }
-    user.permissions = user.permissions.filter(per =>per.id !== permissionId)
+    user.permissions = user.permissions.filter(
+      (per) => per.id !== permissionId,
+    );
 
-    return this.UserRepository.save(user);
+    const updatedUser = await this.UserRepository.save(user);
+    return this.sanitizeUser(updatedUser);
   }
- 
 }

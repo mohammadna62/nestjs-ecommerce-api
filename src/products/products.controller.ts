@@ -28,9 +28,11 @@ import {
   ApiBody,
   ApiBearerAuth,
 } from '@nestjs/swagger';
+
 import { Roles } from '../auth/decorators/roles.decorator.js';
-import Role from '../users/enums/Role.js';
 import { Permissions } from '../auth/decorators/permissions.decorator.js';
+import { Public } from '../auth/decorators/public.decorator.js';
+import Role from '../users/enums/Role.js';
 
 @ApiBearerAuth()
 @ApiTags('Product Management')
@@ -42,90 +44,27 @@ export class ProductsController {
   @Post()
   @Roles(Role.admin, Role.Moderator)
   @Permissions('product:create')
-  @ApiOperation({
-    summary: 'Create a new product',
-    description: 'Creates a new product in the store.',
-  })
-  @ApiBody({
-    type: CreateProductDto,
-  })
-  @ApiResponse({
-    status: HttpStatus.CREATED,
-    description: 'Product created successfully.',
-  })
-  @ApiResponse({
-    status: HttpStatus.BAD_REQUEST,
-    description: 'Invalid product data.',
-  })
   async create(@Body() createProductDto: CreateProductDto) {
     const product = await this.productsService.create(createProductDto);
-
     return product;
   }
 
   // Get all products with pagination
   @Get()
-  @ApiOperation({
-    summary: 'Get all products',
-    description: 'Returns a paginated list of products.',
-  })
-  @ApiQuery({
-    name: 'limit',
-    required: false,
-    type: Number,
-    example: 10,
-    description: 'Number of products per page',
-  })
-  @ApiQuery({
-    name: 'page',
-    required: false,
-    type: Number,
-    example: 1,
-    description: 'Page number',
-  })
-  @ApiResponse({
-    status: HttpStatus.OK,
-    description: 'Products retrieved successfully.',
-  })
-  @ApiResponse({
-    status: HttpStatus.BAD_REQUEST,
-    description: 'Invalid pagination parameters.',
-  })
+  @Public()
   async findAll(
-    @Query('limit', new DefaultValuePipe(10), ParseIntPipe)
-    limit: number,
-
-    @Query('page', new DefaultValuePipe(1), ParseIntPipe)
-    page: number,
+    @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
+    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
   ) {
     const products = await this.productsService.findAll(page, limit);
-
     return products;
   }
 
   // Get a product by ID
   @Get(':id')
-  @ApiOperation({
-    summary: 'Get a product by ID',
-    description: 'Returns details of a specific product.',
-  })
-  @ApiParam({
-    name: 'id',
-    type: Number,
-    example: 1,
-    description: 'Product ID',
-  })
-  @ApiResponse({
-    status: HttpStatus.OK,
-    description: 'Product retrieved successfully.',
-  })
-  @ApiResponse({
-    status: HttpStatus.NOT_FOUND,
-    description: 'Product not found.',
-  })
+  @Public()
   async findOne(@Param('id', ParseIntPipe) id: number) {
     const product = await this.productsService.findOne(id);
-
     return product;
   }
 
@@ -133,64 +72,22 @@ export class ProductsController {
   @Patch(':id')
   @Roles(Role.admin, Role.Moderator)
   @Permissions('product:update')
-  @ApiOperation({
-    summary: 'Update a product',
-    description: 'Updates the information of an existing product.',
-  })
-  @ApiParam({
-    name: 'id',
-    type: Number,
-    example: 1,
-    description: 'Product ID',
-  })
-  @ApiBody({
-    type: UpdateProductDto,
-  })
-  @ApiResponse({
-    status: HttpStatus.OK,
-    description: 'Product updated successfully.',
-  })
-  @ApiResponse({
-    status: HttpStatus.NOT_FOUND,
-    description: 'Product not found.',
-  })
-  @ApiResponse({
-    status: HttpStatus.BAD_REQUEST,
-    description: 'Invalid product data.',
-  })
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() updateProductDto: UpdateProductDto,
   ) {
     const product = await this.productsService.update(id, updateProductDto);
-
     return product;
   }
 
   // Remove a product from the shopping basket
   @Delete('remove-basket')
   @Roles(Role.admin, Role.Moderator)
-  @ApiOperation({
-    summary: 'Remove a product from the shopping basket',
-    description:
-      "Removes the specified product from the user's shopping basket.",
-  })
-  @ApiBody({
-    type: BookmarkProductDto,
-  })
-  @ApiResponse({
-    status: HttpStatus.OK,
-    description: 'Product removed from basket successfully.',
-  })
-  @ApiResponse({
-    status: HttpStatus.NOT_FOUND,
-    description: 'Product or user not found.',
-  })
-  async removeItemFromBasket(@Body() bookmarkProductDto: BookmarkProductDto) {
+  async removeItemFromBasket(
+    @Body() bookmarkProductDto: BookmarkProductDto,
+  ) {
     const { user_id, product_id } = bookmarkProductDto;
-
     await this.productsService.removeProductFromBasket(user_id, product_id);
-
     return null;
   }
 
@@ -198,83 +95,30 @@ export class ProductsController {
   @Delete(':id')
   @Roles(Role.admin, Role.Moderator)
   @Permissions('product:delete')
-  @ApiOperation({
-    summary: 'Delete a product',
-    description: 'Deletes a product from the store.',
-  })
-  @ApiParam({
-    name: 'id',
-    type: Number,
-    example: 1,
-    description: 'Product ID',
-  })
-  @ApiResponse({
-    status: HttpStatus.OK,
-    description: 'Product deleted successfully.',
-  })
-  @ApiResponse({
-    status: HttpStatus.NOT_FOUND,
-    description: 'Product not found.',
-  })
   async remove(@Param('id', ParseIntPipe) id: number) {
     await this.productsService.remove(id);
-
     return null;
   }
 
   // Toggle bookmark for a product
   @Post('bookmark-product')
-  @ApiOperation({
-    summary: 'Bookmark or unbookmark a product',
-    description: "Adds or removes a product from the user's bookmarks.",
-  })
-  @ApiBody({
-    type: BookmarkProductDto,
-  })
-  @ApiResponse({
-    status: HttpStatus.OK,
-    description: 'Bookmark operation completed successfully.',
-  })
-  @ApiResponse({
-    status: HttpStatus.NOT_FOUND,
-    description: 'User or product not found.',
-  })
   async bookmarkProduct(@Body() bookmarkProductDto: BookmarkProductDto) {
     const { user_id, product_id } = bookmarkProductDto;
-
     const result = await this.productsService.toggleBookmark(
       user_id,
       product_id,
     );
-
     return result;
   }
 
   // Add a product to the shopping basket
   @Post('add-basket')
-  @ApiOperation({
-    summary: 'Add a product to the shopping basket',
-    description: "Adds the specified product to the user's shopping basket.",
-  })
-  @ApiBody({
-    type: BookmarkProductDto,
-  })
-  @ApiResponse({
-    status: HttpStatus.CREATED,
-    description: 'Product added to basket successfully.',
-  })
-  @ApiResponse({
-    status: HttpStatus.NOT_FOUND,
-    description: 'Product or user not found.',
-  })
   async addItemToBasket(@Body() bookmarkProductDto: BookmarkProductDto) {
     const { user_id, product_id } = bookmarkProductDto;
-
     const result = await this.productsService.addItemToBasket(
       user_id,
       product_id,
     );
-
     return result;
   }
 }
