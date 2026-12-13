@@ -1,4 +1,3 @@
-
 import {
   Controller,
   Get,
@@ -7,7 +6,7 @@ import {
   Patch,
   Param,
   Delete,
-  Res,
+  Req,
   HttpStatus,
   Query,
   DefaultValuePipe,
@@ -19,15 +18,7 @@ import { CreateProductDto } from './dto/create-product.dto.js';
 import { UpdateProductDto } from './dto/update-product.dto.js';
 import { BookmarkProductDto } from './dto/bookmark-product.dto.js';
 
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiParam,
-  ApiQuery,
-  ApiBody,
-  ApiBearerAuth,
-} from '@nestjs/swagger';
+import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 
 import { Roles } from '../auth/decorators/roles.decorator.js';
 import { Permissions } from '../auth/decorators/permissions.decorator.js';
@@ -80,14 +71,17 @@ export class ProductsController {
     return product;
   }
 
-  // Remove a product from the shopping basket
+  // Remove a product from the user's shopping basket
   @Delete('remove-basket')
-  @Roles(Role.admin, Role.Moderator)
   async removeItemFromBasket(
+    @Req() request: { user: { userId: number } },
     @Body() bookmarkProductDto: BookmarkProductDto,
   ) {
-    const { user_id, product_id } = bookmarkProductDto;
-    await this.productsService.removeProductFromBasket(user_id, product_id);
+    const userId = request.user.userId;
+    const { product_id } = bookmarkProductDto;
+
+    await this.productsService.removeProductFromBasket(userId, product_id);
+
     return null;
   }
 
@@ -102,23 +96,25 @@ export class ProductsController {
 
   // Toggle bookmark for a product
   @Post('bookmark-product')
-  async bookmarkProduct(@Body() bookmarkProductDto: BookmarkProductDto) {
-    const { user_id, product_id } = bookmarkProductDto;
-    const result = await this.productsService.toggleBookmark(
-      user_id,
-      product_id,
-    );
-    return result;
+  async bookmarkProduct(
+    @Req() request: { user: { userId: number } },
+    @Body() bookmarkProductDto: BookmarkProductDto,
+  ) {
+    const userId = request.user.userId;
+    const { product_id } = bookmarkProductDto;
+
+    return this.productsService.toggleBookmark(userId, product_id);
   }
 
   // Add a product to the shopping basket
   @Post('add-basket')
-  async addItemToBasket(@Body() bookmarkProductDto: BookmarkProductDto) {
-    const { user_id, product_id } = bookmarkProductDto;
-    const result = await this.productsService.addItemToBasket(
-      user_id,
-      product_id,
-    );
-    return result;
+  async addItemToBasket(
+    @Req() request: { user: { userId: number } },
+    @Body() bookmarkProductDto: BookmarkProductDto,
+  ) {
+    const userId = request.user.userId;
+    const { product_id } = bookmarkProductDto;
+
+    return this.productsService.addItemToBasket(userId, product_id);
   }
 }
