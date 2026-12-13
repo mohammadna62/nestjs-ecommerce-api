@@ -1,3 +1,4 @@
+
 import {
   Controller,
   Get,
@@ -38,7 +39,6 @@ export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   // Create a new user
-
   @Post()
   @Permissions('user:create')
   @ApiOperation({
@@ -113,7 +113,6 @@ export class UsersController {
   }
 
   // Get a user by ID
-
   @Get(':id')
   @Permissions('user:read')
   @ApiOperation({
@@ -145,9 +144,8 @@ export class UsersController {
   }
 
   // Update a user
-
   @Patch(':id')
-  @Permissions('user:create')
+  @Permissions('user:edit')
   @ApiOperation({
     summary: 'Update a user',
     description: 'Updates user information.',
@@ -183,9 +181,8 @@ export class UsersController {
   }
 
   // Delete a user
-
   @Delete(':id')
-  @Permissions('user:create')
+  @Permissions('user:delete')
   @ApiOperation({
     summary: 'Delete a user',
     description: 'Deletes a user account.',
