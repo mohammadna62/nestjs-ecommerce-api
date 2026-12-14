@@ -7,11 +7,13 @@ import {
   Param,
   Delete,
   Res,
+  Req ,
   HttpStatus,
   Query,
   DefaultValuePipe,
   ParseIntPipe,
 } from '@nestjs/common';
+
 
 import { OrdersService } from './orders.service.js';
 import { CreateOrderDto } from './dto/create-order.dto.js';
@@ -54,11 +56,15 @@ export class OrdersController {
     status: 400,
     description: 'Invalid order data',
   })
-  async create(@Body() createOrderDto: CreateOrderDto) {
-    const order = await this.ordersService.create(createOrderDto);
-
-    return order;
-  }
+  async create(
+  @Req() request: { user: { userId: number } },
+  @Body() createOrderDto: CreateOrderDto,
+) {
+  return this.ordersService.create(
+    request.user.userId,
+    createOrderDto,
+  );
+}
 
   @Get()
   @Roles(Role.admin, Role.Moderator)
