@@ -20,6 +20,7 @@ import { OrderStatus } from './enums/order-status.enum.js';
 import { UsersService } from '../users/users.service.js';
 import { AddressService } from '../address/address.service.js';
 import { ProductsService } from '../products/products.service.js';
+import Role from '../users/enums/Role.js';
 
 @Injectable()
 export class OrdersService {
@@ -37,6 +38,44 @@ export class OrdersService {
     private readonly eventEmitter: EventEmitter2,
   ) {}
 
+  private sanitizeOrder(order: Order) {
+    if (order.user) {
+      const { password, ...safeUser } = order.user;
+
+      return {
+        ...order,
+        user: safeUser,
+      };
+    }
+
+    return order;
+  }
+
+  private isAdminOrModerator(role: Role): boolean {
+    return role === Role.admin || role === Role.Moderator;
+  }
+
+  // Internal method: loads the original TypeORM entity.
+  private async findOrderById(id: number): Promise<Order> {
+    const order = await this.OrderRepository.findOne({
+      where: { id },
+      relations: {
+        items: {
+          product: true,
+        },
+        user: true,
+        address: true,
+      },
+    });
+
+    if (!order) {
+      throw new NotFoundException('Order not found');
+    }
+
+    return order;
+  }
+
+  // Create order
   async create(userId: number, createOrderDto: CreateOrderDto) {
     try {
       const user = await this.userService.findOne(userId);
@@ -60,9 +99,11 @@ export class OrdersService {
 
       if (createOrderDto.items?.length) {
         const orderItems = createOrderDto.items.map(async (item) => {
-          const product = await this.productService.findOne(item.productId);
+          const product = await this.productService.findOne(
+            item.productId,
+          );
 
-          const quantity = 1;
+          const quantity = item.quantity;
           const unitPrice = product.price;
 
           totalPrice += unitPrice * quantity;
@@ -85,29 +126,19 @@ export class OrdersService {
         { total_price: totalPrice },
       );
 
-      const orderCompleteData = await this.OrderRepository.findOne({
-        where: { id: saveOrder.id },
-        relations: {
-          user: true,
-          address: true,
-          items: {
-            product: true,
-          },
-        },
-      });
+      const orderCompleteData = await this.findOrderById(saveOrder.id);
 
-      if (!orderCompleteData) {
-        throw new NotFoundException('Order not found');
-      }
+      // Do not expose password through internal events.
+      const safeOrderData = this.sanitizeOrder(orderCompleteData);
 
-      this.eventEmitter.emit('factor.create', orderCompleteData);
+      this.eventEmitter.emit('factor.create', safeOrderData);
 
       this.eventEmitter.emit('sms.send', {
         message: 'Your order has been created successfully.',
         mobile: user.mobile,
       });
 
-      return orderCompleteData;
+      return safeOrderData;
     } catch (error) {
       if (error instanceof HttpException) {
         throw error;
@@ -117,6 +148,7 @@ export class OrdersService {
     }
   }
 
+  // Get all orders (admin/moderator route)
   async findAll(limit: number, page: number) {
     const [result, total] = await this.OrderRepository
       .createQueryBuilder('order')
@@ -130,16 +162,21 @@ export class OrdersService {
       .getManyAndCount();
 
     return {
-      data: result,
+      data: result.map((order) => this.sanitizeOrder(order)),
       total,
       page,
       limit,
     };
   }
 
-  async findOne(id: number) {
+  // Get one order with ownership check
+  async findOne(id: number, userId: number, role: Role) {
+    const isAdmin = this.isAdminOrModerator(role);
+
     const order = await this.OrderRepository.findOne({
-      where: { id },
+      where: isAdmin
+        ? { id }
+        : { id, user: { id: userId } },
       relations: {
         items: {
           product: true,
@@ -153,35 +190,77 @@ export class OrdersService {
       throw new NotFoundException('Order not found');
     }
 
-    return order;
+    return this.sanitizeOrder(order);
   }
 
-  async update(id: number, updateOrderDto: UpdateOrderDto) {
-    const order = await this.findOne(id);
+  // Update order with ownership check
+  async update(
+    id: number,
+    userId: number,
+    role: Role,
+    updateOrderDto: UpdateOrderDto,
+  ) {
+    const isAdmin = this.isAdminOrModerator(role);
+
+    const order = await this.findOrderById(id);
+
+    if (!isAdmin && order.user.id !== userId) {
+      throw new NotFoundException('Order not found');
+    }
 
     if (updateOrderDto.addressId) {
-      order.address = await this.addressService.findOne(
+      order.address = await this.addressService.findOneByUser(
         updateOrderDto.addressId,
+        order.user.id,
       );
     }
 
-    return this.OrderRepository.save(order);
+    const updatedOrder = await this.OrderRepository.save(order);
+
+    return this.sanitizeOrder(updatedOrder);
   }
 
-  async remove(id: number) {
-    const order = await this.findOne(id);
-    return this.OrderRepository.remove(order);
+  // Remove order with ownership check
+  async remove(id: number, userId: number, role: Role) {
+    const isAdmin = this.isAdminOrModerator(role);
+
+    const order = await this.findOrderById(id);
+
+    if (!isAdmin && order.user.id !== userId) {
+      throw new NotFoundException('Order not found');
+    }
+
+    await this.OrderRepository.remove(order);
+
+    return {
+      message: 'Order deleted successfully',
+    };
   }
 
-  async startPayment(orderId: number) {
+  // Start payment with ownership check
+  async startPayment(
+    orderId: number,
+    userId: number,
+    role: Role,
+  ) {
     try {
-      const order = await this.findOne(orderId);
+      const isAdmin = this.isAdminOrModerator(role);
+
+      const order = await this.findOrderById(orderId);
+
+      if (!isAdmin && order.user.id !== userId) {
+        throw new NotFoundException('Order not found');
+      }
+
+      if (order.status === OrderStatus.COMPLETED) {
+        throw new BadRequestException('Order has already been paid');
+      }
 
       const response = await lastValueFrom(
         this.httpService.post('https://gateway.zibal.ir/v1/request', {
           merchant: process.env.ZIBAL_MERCHANT,
-          amount: order.total_price * 10,
-          callbackUrl: 'http://localhost',
+          amount: Number(order.total_price) * 10,
+          callbackUrl: process.env.PAYMENT_CALLBACK_URL,
           orderId,
         }),
       );
@@ -196,8 +275,26 @@ export class OrdersService {
     }
   }
 
-  async verifyPayment(trackId: number, orderId: number) {
+  // Verify payment with ownership check
+  async verifyPayment(
+    trackId: number,
+    orderId: number,
+    userId: number,
+    role: Role,
+  ) {
     try {
+      const isAdmin = this.isAdminOrModerator(role);
+
+      const order = await this.findOrderById(orderId);
+
+      if (!isAdmin && order.user.id !== userId) {
+        throw new NotFoundException('Order not found');
+      }
+
+      if (order.status === OrderStatus.COMPLETED) {
+        throw new BadRequestException('Order has already been paid');
+      }
+
       const response = await lastValueFrom(
         this.httpService.post('https://gateway.zibal.ir/v1/verify', {
           merchant: process.env.ZIBAL_MERCHANT,
@@ -205,14 +302,22 @@ export class OrdersService {
         }),
       );
 
-      if (response.data.result === 100) {
-        const order = await this.findOne(orderId);
-
-        order.status = OrderStatus.COMPLETED;
-        order.paid_time = new Date();
-
-        await this.OrderRepository.save(order);
+      if (response.data.result !== 100) {
+        return response.data;
       }
+
+      // Check the verified amount if the gateway returns it.
+      if (
+        response.data.amount !== undefined &&
+        Number(response.data.amount) !== Number(order.total_price) * 10
+      ) {
+        throw new BadRequestException('Payment amount mismatch');
+      }
+
+      order.status = OrderStatus.COMPLETED;
+      order.paid_time = new Date();
+
+      await this.OrderRepository.save(order);
 
       return response.data;
     } catch (error) {

@@ -1,3 +1,4 @@
+
 import {
   Controller,
   Get,
@@ -6,14 +7,12 @@ import {
   Patch,
   Param,
   Delete,
-  Res,
-  Req ,
+  Req,
   HttpStatus,
   Query,
   DefaultValuePipe,
   ParseIntPipe,
 } from '@nestjs/common';
-
 
 import { OrdersService } from './orders.service.js';
 import { CreateOrderDto } from './dto/create-order.dto.js';
@@ -30,6 +29,7 @@ import {
   ApiBody,
   ApiBearerAuth,
 } from '@nestjs/swagger';
+
 import { Roles } from '../auth/decorators/roles.decorator.js';
 import Role from '../users/enums/Role.js';
 
@@ -57,14 +57,14 @@ export class OrdersController {
     description: 'Invalid order data',
   })
   async create(
-  @Req() request: { user: { userId: number } },
-  @Body() createOrderDto: CreateOrderDto,
-) {
-  return this.ordersService.create(
-    request.user.userId,
-    createOrderDto,
-  );
-}
+    @Req() request: { user: { userId: number } },
+    @Body() createOrderDto: CreateOrderDto,
+  ) {
+    return this.ordersService.create(
+      request.user.userId,
+      createOrderDto,
+    );
+  }
 
   @Get()
   @Roles(Role.admin, Role.Moderator)
@@ -100,9 +100,7 @@ export class OrdersController {
     @Query('page', new DefaultValuePipe(1), ParseIntPipe)
     page: number,
   ) {
-    const orders = await this.ordersService.findAll(limit, page);
-
-    return orders;
+    return this.ordersService.findAll(limit, page);
   }
 
   @Get(':id')
@@ -128,10 +126,13 @@ export class OrdersController {
     status: 404,
     description: 'Order not found',
   })
-  async findOne(@Param('id', ParseIntPipe) id: number) {
-    const order = await this.ordersService.findOne(id);
+  async findOne(
+    @Param('id', ParseIntPipe) id: number,
+    @Req() request: { user: { userId: number; role: Role } },
+  ) {
+    const { userId, role } = request.user;
 
-    return order;
+    return this.ordersService.findOne(id, userId, role);
   }
 
   @Patch(':id')
@@ -162,9 +163,17 @@ export class OrdersController {
   })
   async update(
     @Param('id', ParseIntPipe) id: number,
+    @Req() request: { user: { userId: number; role: Role } },
     @Body() updateOrderDto: UpdateOrderDto,
   ) {
-    return this.ordersService.update(id, updateOrderDto);
+    const { userId, role } = request.user;
+
+    return this.ordersService.update(
+      id,
+      userId,
+      role,
+      updateOrderDto,
+    );
   }
 
   @Delete(':id')
@@ -190,8 +199,13 @@ export class OrdersController {
     status: 404,
     description: 'Order not found',
   })
-  async remove(@Param('id', ParseIntPipe) id: number) {
-    return this.ordersService.remove(id);
+  async remove(
+    @Param('id', ParseIntPipe) id: number,
+    @Req() request: { user: { userId: number; role: Role } },
+  ) {
+    const { userId, role } = request.user;
+
+    return this.ordersService.remove(id, userId, role);
   }
 
   @Post('start-payment')
@@ -211,9 +225,16 @@ export class OrdersController {
     status: 400,
     description: 'Invalid order ID or payment request',
   })
-  async startPayment(@Body() paymentOrderDto: PaymentOrderDto) {
+  async startPayment(
+    @Body() paymentOrderDto: PaymentOrderDto,
+    @Req() request: { user: { userId: number; role: Role } },
+  ) {
+    const { userId, role } = request.user;
+
     const responsePayment = await this.ordersService.startPayment(
       paymentOrderDto.orderId,
+      userId,
+      role,
     );
 
     return {
@@ -243,12 +264,17 @@ export class OrdersController {
     status: 404,
     description: 'Order or payment transaction not found',
   })
-  async verifyPayment(@Body() verifyPaymentDto: VerifyPaymentDto) {
-    const responsePayment = await this.ordersService.verifyPayment(
+  async verifyPayment(
+    @Body() verifyPaymentDto: VerifyPaymentDto,
+    @Req() request: { user: { userId: number; role: Role } },
+  ) {
+    const { userId, role } = request.user;
+
+    return this.ordersService.verifyPayment(
       verifyPaymentDto.trackId,
       verifyPaymentDto.orderId,
+      userId,
+      role,
     );
-
-    return responsePayment;
   }
 }
