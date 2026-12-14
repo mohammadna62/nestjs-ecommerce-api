@@ -14,11 +14,8 @@ export class AddressService {
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
   ) {}
-  async create(
-    createAddressDto: CreateAddressDto
-  ): Promise<Address> {
-
-    const {userId, ...addressData} = createAddressDto
+  async create(createAddressDto: CreateAddressDto): Promise<Address> {
+    const { userId, ...addressData } = createAddressDto;
     const user = await this.userRepository.findOneByOrFail({ id: userId });
     const address = await this.addressRepository.create({
       ...addressData,
@@ -26,6 +23,21 @@ export class AddressService {
     });
 
     return this.addressRepository.save(address);
+  }
+  async findOneByUser(addressId: number, userId: number): Promise<Address> {
+    const address = await this.addressRepository.findOne({
+      where: {
+        id: addressId,
+        user: { id: userId },
+      },
+      relations: { user: true },
+    });
+
+    if (!address) {
+      throw new NotFoundException('Address not found');
+    }
+
+    return address;
   }
 
   async findAll(): Promise<Address[]> {
@@ -43,7 +55,10 @@ export class AddressService {
     return address;
   }
 
-  async update(id: number, updateAddressDto: UpdateAddressDto):Promise<Address> {
+  async update(
+    id: number,
+    updateAddressDto: UpdateAddressDto,
+  ): Promise<Address> {
     const address = await this.findOne(id);
     Object.assign(address, updateAddressDto);
 
