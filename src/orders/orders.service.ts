@@ -1,4 +1,3 @@
-
 import {
   BadRequestException,
   Injectable,
@@ -99,9 +98,7 @@ export class OrdersService {
 
       if (createOrderDto.items?.length) {
         const orderItems = createOrderDto.items.map(async (item) => {
-          const product = await this.productService.findOne(
-            item.productId,
-          );
+          const product = await this.productService.findOne(item.productId);
 
           const quantity = item.quantity;
           const unitPrice = product.price;
@@ -150,8 +147,9 @@ export class OrdersService {
 
   // Get all orders (admin/moderator route)
   async findAll(limit: number, page: number) {
-    const [result, total] = await this.OrderRepository
-      .createQueryBuilder('order')
+    const [result, total] = await this.OrderRepository.createQueryBuilder(
+      'order',
+    )
       .leftJoinAndSelect('order.items', 'items')
       .leftJoinAndSelect('items.product', 'product')
       .leftJoinAndSelect('order.user', 'user')
@@ -174,9 +172,7 @@ export class OrdersService {
     const isAdmin = this.isAdminOrModerator(role);
 
     const order = await this.OrderRepository.findOne({
-      where: isAdmin
-        ? { id }
-        : { id, user: { id: userId } },
+      where: isAdmin ? { id } : { id, user: { id: userId } },
       relations: {
         items: {
           product: true,
@@ -200,15 +196,22 @@ export class OrdersService {
     role: Role,
     updateOrderDto: UpdateOrderDto,
   ) {
-    const isAdmin = this.isAdminOrModerator(role);
-
     const order = await this.findOrderById(id);
 
+    const isAdmin = this.isAdminOrModerator(role);
+
+    // Regular users can only update their own orders.
     if (!isAdmin && order.user.id !== userId) {
       throw new NotFoundException('Order not found');
     }
 
-    if (updateOrderDto.addressId) {
+    // Orders cannot be updated after payment.
+    if (order.status !== OrderStatus.PENDING) {
+      throw new BadRequestException('Only pending orders can be updated');
+    }
+
+    // Only the delivery address can be updated.
+    if (updateOrderDto.addressId !== undefined) {
       order.address = await this.addressService.findOneByUser(
         updateOrderDto.addressId,
         order.user.id,
@@ -238,11 +241,7 @@ export class OrdersService {
   }
 
   // Start payment with ownership check
-  async startPayment(
-    orderId: number,
-    userId: number,
-    role: Role,
-  ) {
+  async startPayment(orderId: number, userId: number, role: Role) {
     try {
       const isAdmin = this.isAdminOrModerator(role);
 
