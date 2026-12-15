@@ -6,7 +6,9 @@ import {
   Patch,
   Param,
   Delete,
+  ParseIntPipe,
 } from '@nestjs/common';
+import { Req } from '@nestjs/common';
 import { AddressService } from './address.service.js';
 import { CreateAddressDto } from './dto/create-address.dto.js';
 import { UpdateAddressDto } from './dto/update-address.dto.js';
@@ -26,25 +28,33 @@ import { Permissions } from '../auth/decorators/permissions.decorator.js';
 @Controller('address')
 export class AddressController {
   constructor(private readonly addressService: AddressService) {}
+  
 
-  @Post()
-  @ApiOperation({
-    summary: 'Create a new address',
-    description: 'Creates a new address for a user.',
-  })
-  @ApiBody({ type: CreateAddressDto })
-  @ApiResponse({
-    status: 201,
-    description: 'Address created successfully',
-  })
-  @ApiResponse({
-    status: 400,
-    description: 'Invalid input data',
-  })
-  async create(@Body() createAddressDto: CreateAddressDto) {
-    const address = await this.addressService.create(createAddressDto);
-    return address;
-  }
+@Post()
+@ApiOperation({
+  summary: 'Create a new address',
+  description: 'Creates a new address for the authenticated user.',
+})
+@ApiBody({ type: CreateAddressDto })
+@ApiResponse({
+  status: 201,
+  description: 'Address created successfully',
+})
+@ApiResponse({
+  status: 400,
+  description: 'Invalid input data',
+})
+async create(
+  @Req() request: { user: { userId: number } },
+  @Body() createAddressDto: CreateAddressDto,
+) {
+  const address = await this.addressService.create(
+    request.user.userId,
+    createAddressDto,
+  );
+
+  return address;
+}
 
   @Get()
   @Permissions('address:all')
@@ -85,37 +95,41 @@ export class AddressController {
     return address;
   }
 
-  @Patch(':id')
-  @ApiOperation({
-    summary: 'Update an address',
-    description: 'Updates the information of an existing address.',
-  })
-  @ApiParam({
-    name: 'id',
-    description: 'Address ID',
-    example: 12,
-    type: Number,
-  })
-  @ApiBody({ type: UpdateAddressDto })
-  @ApiResponse({
-    status: 200,
-    description: 'Address updated successfully',
-  })
-  @ApiResponse({
-    status: 404,
-    description: 'Address not found',
-  })
-  @ApiResponse({
-    status: 400,
-    description: 'Invalid input data',
-  })
-  async update(
-    @Param('id') id: string,
-    @Body() updateAddressDto: UpdateAddressDto,
-  ) {
-    const address = await this.addressService.update(+id, updateAddressDto);
-    return address;
-  }
+@Patch(':id')
+@ApiOperation({
+  summary: 'Update an address',
+  description: 'Updates an address belonging to the authenticated user.',
+})
+@ApiParam({
+  name: 'id',
+  description: 'Address ID',
+  example: 12,
+  type: Number,
+})
+@ApiBody({ type: UpdateAddressDto })
+@ApiResponse({
+  status: 200,
+  description: 'Address updated successfully',
+})
+@ApiResponse({
+  status: 404,
+  description: 'Address not found',
+})
+@ApiResponse({
+  status: 400,
+  description: 'Invalid input data',
+})
+async update(
+  @Param('id', ParseIntPipe) id: number,
+  @Req() request: { user: { userId: number } },
+  @Body() updateAddressDto: UpdateAddressDto,
+) {
+  return this.addressService.update(
+    id,
+    request.user.userId,
+    updateAddressDto,
+  );
+}
 
   @Delete(':id')
   @Permissions('address:delete:own')

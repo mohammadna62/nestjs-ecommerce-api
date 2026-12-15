@@ -14,15 +14,27 @@ export class AddressService {
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
   ) {}
-  async create(createAddressDto: CreateAddressDto): Promise<Address> {
-    const { userId, ...addressData } = createAddressDto;
-    const user = await this.userRepository.findOneByOrFail({ id: userId });
-    const address = await this.addressRepository.create({
-      ...addressData,
+  private sanitizeAddress(address: Address) {
+    const { user, ...safeAddress } = address;
+    return safeAddress;
+  }
+  async create(userId: number, createAddressDto: CreateAddressDto) {
+    const user = await this.userRepository.findOneBy({
+      id: userId,
+    });
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    const address = this.addressRepository.create({
+      ...createAddressDto,
       user,
     });
 
-    return this.addressRepository.save(address);
+    const savedAddress = await this.addressRepository.save(address);
+
+    return this.sanitizeAddress(savedAddress);
   }
   async findOneByUser(addressId: number, userId: number): Promise<Address> {
     const address = await this.addressRepository.findOne({
@@ -40,33 +52,55 @@ export class AddressService {
     return address;
   }
 
-  async findAll(): Promise<Address[]> {
-    return await this.addressRepository.find({ relations: { user: true } });
+  async findAll(): Promise<Omit<Address, 'user'>[]> {
+    const addresses = await this.addressRepository.find({
+      relations: { user: true },
+    });
+
+    return addresses.map((address) => this.sanitizeAddress(address));
   }
 
-  async findOne(id: number): Promise<Address> {
+  async findOne(id: number): Promise<Omit<Address, 'user'>> {
     const address = await this.addressRepository.findOne({
       where: { id },
       relations: { user: true },
     });
+
     if (!address) {
       throw new NotFoundException('Address not found');
     }
+
+    return this.sanitizeAddress(address);
+  }
+  async update(
+    id: number,
+    userId: number,
+    updateAddressDto: UpdateAddressDto,
+  ): Promise<Omit<Address, 'user'>> {
+    const address = await this.findOneByUser(id, userId);
+
+    Object.assign(address, updateAddressDto);
+
+    const updatedAddress = await this.addressRepository.save(address);
+
+    return this.sanitizeAddress(updatedAddress);
+  }
+  private async findAddressById(id: number): Promise<Address> {
+    const address = await this.addressRepository.findOne({
+      where: { id },
+      relations: { user: true },
+    });
+
+    if (!address) {
+      throw new NotFoundException('Address not found');
+    }
+
     return address;
   }
 
-  async update(
-    id: number,
-    updateAddressDto: UpdateAddressDto,
-  ): Promise<Address> {
-    const address = await this.findOne(id);
-    Object.assign(address, updateAddressDto);
-
-    return this.addressRepository.save(address);
-  }
-
   async remove(id: number): Promise<void> {
-    const address = await this.findOne(id);
+    const address = await this.findAddressById(id);
+
     await this.addressRepository.remove(address);
   }
 }
