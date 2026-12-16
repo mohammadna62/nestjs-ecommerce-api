@@ -1,4 +1,3 @@
-
 import {
   IsInt,
   IsNotEmpty,
@@ -14,16 +13,6 @@ import {
 } from '@nestjs/swagger';
 
 export class CreateTicketDto {
-  @ApiProperty({
-    description: 'ID of the user creating the ticket',
-    example: 1,
-    type: Number,
-    minimum: 1,
-  })
-  @IsInt({ message: 'User ID must be an integer' })
-  @Min(1, { message: 'User ID must be greater than zero' })
-  userId: number;
-
   @ApiProperty({
     description: 'Title of the support ticket',
     example: 'Problem with my order',

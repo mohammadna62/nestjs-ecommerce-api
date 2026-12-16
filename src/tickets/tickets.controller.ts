@@ -9,6 +9,7 @@ import {
   Query,
   DefaultValuePipe,
   ParseIntPipe,
+  Req,
 } from '@nestjs/common';
 
 import { TicketsService } from './tickets.service.js';
@@ -48,11 +49,15 @@ export class TicketsController {
     status: HttpStatus.BAD_REQUEST,
     description: 'Invalid ticket data.',
   })
-  async create(@Body() createTicketDto: CreateTicketDto) {
-    const newTicket = await this.ticketsService.create(createTicketDto);
-
-    return newTicket;
-  }
+async create(
+  @Req() request: { user: { userId: number } },
+  @Body() createTicketDto: CreateTicketDto,
+) {
+  return this.ticketsService.create(
+    request.user.userId,
+    createTicketDto,
+  );
+}
 
   // Get all tickets with pagination
   @Get()
